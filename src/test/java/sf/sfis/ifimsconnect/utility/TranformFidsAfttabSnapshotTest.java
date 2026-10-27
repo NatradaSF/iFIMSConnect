@@ -20,6 +20,8 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.introspect.VisibilityChecker;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 
 import sf.sfis.ifimsconnect.model.FidsAfttab;
 import sf.sfis.ifimsconnect.repository.FidsAirportRepository;
@@ -66,15 +68,16 @@ class TranformFidsAfttabSnapshotTest {
 		when(airportRepo.findById(anyString())).thenReturn(Optional.empty());
 		transformer = new TranformFidsAfttab(new DateTimeFormatHelper(), airportRepo);
 
-		mapper = new ObjectMapper();
-		mapper.setVisibility(mapper.getSerializationConfig().getDefaultVisibilityChecker()
-				.withFieldVisibility(Visibility.ANY)
-				.withGetterVisibility(Visibility.NONE)
-				.withIsGetterVisibility(Visibility.NONE)
-				.withSetterVisibility(Visibility.NONE));
-		mapper.setSerializationInclusion(Include.NON_NULL);
-		mapper.configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true);
-		mapper.enable(SerializationFeature.INDENT_OUTPUT);
+		mapper = JsonMapper.builder()
+            .visibility(VisibilityChecker.Std.defaultInstance()
+                    .withFieldVisibility(Visibility.ANY)
+                    .withGetterVisibility(Visibility.NONE)
+                    .withIsGetterVisibility(Visibility.NONE)
+                    .withSetterVisibility(Visibility.NONE))
+            .serializationInclusion(Include.NON_NULL)
+            .enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY) // แก้ไขจุด Deprecated
+            .enable(SerializationFeature.INDENT_OUTPUT)
+            .build();
 	}
 
 	@Test

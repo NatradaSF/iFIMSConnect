@@ -50,7 +50,7 @@
 		<xsl:param name="forceEmit" select="false()"/>
 
 		<!-- ดึงค่า Text และ ค่า action จาก $node -->
-		<xsl:variable name="act" select="$node//@action"/>
+		<xsl:variable name="act" select="($node//@action)[1]"/>
 
 		<!-- เช็ก เงื่อนไขการแสดงผล -->
 		<xsl:variable name="isSetting">
@@ -93,10 +93,11 @@
 						action=insert/update. Tracked in fieldsNotNull only when XSL
 						emits them here (matches original setter map behaviour).
 						============================================================ -->
-
+					<xsl:variable name="adidPath" select="if ($adidMode = 'A') then //pt_pa_arrival/pl_arrival else //pt_pd_departure/pl_departure"/>
+					
 					<xsl:variable name="urnoNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_idseq 
-						else //pl_departure/pd_idseq"/>
+						if ($adidMode = 'A') then $adidPath/pa_idseq 
+						else $adidPath/pd_idseq"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'urno'"/>
 						<xsl:with-param name="forceEmit" select="true()"/>
@@ -127,8 +128,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="flnoNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_flightnumber 
-						else //pl_departure/pd_flightnumber"/>
+						if ($adidMode = 'A') then $adidPath/pa_flightnumber 
+						else $adidPath/pd_flightnumber"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'flno'"/>
 						<xsl:with-param name="forceEmit" select="true()"/>
@@ -140,8 +141,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="csgnNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_callsign 
-						else //pl_departure/pd_callsign"/>
+						if ($adidMode = 'A') then $adidPath/pa_callsign 
+						else $adidPath/pd_callsign"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'csgn'"/>
 						<xsl:with-param name="forceEmit" select="true()"/>
@@ -153,8 +154,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="fltiNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_rctt_countrytype 
-						else //pl_departure/pd_rctt_countrytype"/>
+						if ($adidMode = 'A') then $adidPath/pa_rctt_countrytype 
+						else $adidPath/pd_rctt_countrytype"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'flti'"/>
 						<xsl:with-param name="forceEmit" select="true()"/>
@@ -166,8 +167,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="alc2Node" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_ral_airline 
-						else //pl_departure/pd_ral_airline"/>
+						if ($adidMode = 'A') then $adidPath/pa_ral_airline 
+						else $adidPath/pd_ral_airline"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'alc2'"/>
 						<xsl:with-param name="forceEmit" select="true()"/>
@@ -179,8 +180,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="alc3Node" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_ral_airline 
-						else //pl_departure/pd_ral_airline"/>
+						if ($adidMode = 'A') then $adidPath/pa_ral_airline 
+						else $adidPath/pd_ral_airline"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'alc3'"/>
 						<xsl:with-param name="forceEmit" select="true()"/>
@@ -192,8 +193,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="sibtSobtNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_sibt
-						else if ($adidMode = 'D') then //pl_departure/pd_sobt
+						if ($adidMode = 'A') then $adidPath/pa_sibt
+						else if ($adidMode = 'D') then $adidPath/pd_sobt
 						else ()"/>
 					<xsl:if test="exists($sibtSobtNode)">
 						<xsl:variable name="formattedDate" select="custom:convertDate($sibtSobtNode)"/>
@@ -228,8 +229,8 @@
 						ACTION-FILTERED COMMON FIELDS (both A and D variants)
 						============================================================ -->
 					<xsl:variable name="jfnoNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_codeshareflightnumbers 
-						else //pl_departure/pd_codeshareflightnumbers"/>
+						if ($adidMode = 'A') then $adidPath/pa_codeshareflightnumbers 
+						else $adidPath/pd_codeshareflightnumbers"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'jfno'"/>
 						<xsl:with-param name="node">
@@ -240,8 +241,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="stypNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_rstc_servicetypecode 
-						else //pl_departure/pd_rstc_servicetypecode"/>
+						if ($adidMode = 'A') then $adidPath/pa_rstc_servicetypecode 
+						else $adidPath/pd_rstc_servicetypecode"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'styp'"/>
 						<xsl:with-param name="node">
@@ -252,8 +253,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="act3Node" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_ract_aircrafttype 
-						else //pl_departure/pd_ract_aircrafttype"/>
+						if ($adidMode = 'A') then $adidPath/pa_ract_aircrafttype 
+						else $adidPath/pd_ract_aircrafttype"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'act3'"/>
 						<xsl:with-param name="node">
@@ -264,8 +265,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="act5Node" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_ract_aircrafttype 
-						else //pl_departure/pd_ract_aircrafttype"/>
+						if ($adidMode = 'A') then $adidPath/pa_ract_aircrafttype 
+						else $adidPath/pd_ract_aircrafttype"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'act5'"/>
 						<xsl:with-param name="node">
@@ -276,8 +277,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="actiNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_ract_aircrafttype 
-						else //pl_departure/pd_ract_aircrafttype"/>
+						if ($adidMode = 'A') then $adidPath/pa_ract_aircrafttype 
+						else $adidPath/pd_ract_aircrafttype"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'acti'"/>
 						<xsl:with-param name="node">
@@ -288,8 +289,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="regnNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_registration 
-						else //pl_departure/pd_registration"/>
+						if ($adidMode = 'A') then $adidPath/pa_registration 
+						else $adidPath/pd_registration"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'regn'"/>
 						<xsl:with-param name="node">
@@ -300,8 +301,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="ttypNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_rnc_naturecode 
-						else //pl_departure/pd_rnc_naturecode"/>
+						if ($adidMode = 'A') then $adidPath/pa_rnc_naturecode 
+						else $adidPath/pd_rnc_naturecode"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'ttyp'"/>
 						<xsl:with-param name="node">
@@ -312,8 +313,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="mtowNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_rac_aircraft/ref_aircraft/rac_mtow 
-						else //pl_departure/pd_rac_aircraft/ref_aircraft/rac_mtow"/>
+						if ($adidMode = 'A') then $adidPath/pa_rac_aircraft/ref_aircraft/rac_mtow 
+						else $adidPath/pd_rac_aircraft/ref_aircraft/rac_mtow"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'mtow'"/>
 						<xsl:with-param name="node">
@@ -324,8 +325,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="rempNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_rfst_refflightstatus/ref_flightstatus/rfst_code3l 
-						else //pl_departure/pd_rfst_refflightstatus/ref_flightstatus/rfst_code3l"/>
+						if ($adidMode = 'A') then $adidPath/pa_rfst_refflightstatus/ref_flightstatus/rfst_code3l 
+						else $adidPath/pd_rfst_refflightstatus/ref_flightstatus/rfst_code3l"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'remp'"/>
 						<xsl:with-param name="forceEmit" select="true()"/>
@@ -460,8 +461,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="tifdNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_bibt 
-						else //pl_departure/pd_bobt"/>
+						if ($adidMode = 'A') then $adidPath/pa_bibt 
+						else $adidPath/pd_bobt"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'tifd'"/>
 						<xsl:with-param name="node">
@@ -472,8 +473,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="bagnNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_baggagecount 
-						else //pl_departure/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_baggagecount"/>
+						if ($adidMode = 'A') then $adidPath/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_baggagecount 
+						else $adidPath/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_baggagecount"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'bagn'"/>
 						<xsl:with-param name="node">
@@ -484,8 +485,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="bagsNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_baggagecount 
-						else //pl_departure/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_baggagecount"/>
+						if ($adidMode = 'A') then $adidPath/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_baggagecount 
+						else $adidPath/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_baggagecount"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'bags'"/>
 						<xsl:with-param name="node">
@@ -496,8 +497,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="bagwNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_baggageweight 
-						else //pl_departure/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_baggageweight"/>
+						if ($adidMode = 'A') then $adidPath/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_baggageweight 
+						else $adidPath/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_baggageweight"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'bagw'"/>
 						<xsl:with-param name="node">
@@ -508,8 +509,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="cdatNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_createtime 
-						else //pl_departure/pd_createtime"/>
+						if ($adidMode = 'A') then $adidPath/pa_createtime 
+						else $adidPath/pd_createtime"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'cdat'"/>
 						<xsl:with-param name="node">
@@ -520,8 +521,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="cgotNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_cargoweight 
-						else //pl_departure/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_cargoweight"/>
+						if ($adidMode = 'A') then $adidPath/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_cargoweight 
+						else $adidPath/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_cargoweight"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'cgot'"/>
 						<xsl:with-param name="node">
@@ -532,8 +533,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="dcd1Node" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_delayreasons 
-						else //pl_departure/pd_delayreasons"/>
+						if ($adidMode = 'A') then $adidPath/pa_delayreasons 
+						else $adidPath/pd_delayreasons"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'dcd1'"/>
 						<xsl:with-param name="node">
@@ -544,8 +545,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="dcd2Node" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_delayreasons 
-						else //pl_departure/pd_delayreasons"/>
+						if ($adidMode = 'A') then $adidPath/pa_delayreasons 
+						else $adidPath/pd_delayreasons"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'dcd2'"/>
 						<xsl:with-param name="node">
@@ -556,8 +557,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="hdllNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pl_handlingagent_list/pl_handlingagent/pha_rha_handlingagent 
-						else //pl_departure/pl_handlingagent_list/pl_handlingagent/pha_rha_handlingagent"/>
+						if ($adidMode = 'A') then $adidPath/pl_handlingagent_list/pl_handlingagent/pha_rha_handlingagent 
+						else $adidPath/pl_handlingagent_list/pl_handlingagent/pha_rha_handlingagent"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'hdll'"/>
 						<xsl:with-param name="node">
@@ -568,8 +569,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="lstuNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_modtime 
-						else //pl_departure/pd_modtime"/>
+						if ($adidMode = 'A') then $adidPath/pa_modtime 
+						else $adidPath/pd_modtime"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'lstu'"/>
 						<xsl:with-param name="node">
@@ -580,8 +581,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="mailNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_mailweight 
-						else //pl_departure/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_mailweight"/>
+						if ($adidMode = 'A') then $adidPath/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_mailweight 
+						else $adidPath/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_mailweight"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'mail'"/>
 						<xsl:with-param name="node">
@@ -592,8 +593,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="noseNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_seats 
-						else //pl_departure/pd_seats"/>
+						if ($adidMode = 'A') then $adidPath/pa_seats 
+						else $adidPath/pd_seats"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'nose'"/>
 						<xsl:with-param name="node">
@@ -605,8 +606,8 @@
 
 					<!-- nxti -->
 					<xsl:variable name="nxtiNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_nextinfotime 
-						else //pl_departure/pd_nextinfotime"/>
+						if ($adidMode = 'A') then $adidPath/pa_nextinfotime 
+						else $adidPath/pd_nextinfotime"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'nxti'"/>
 						<xsl:with-param name="node">
@@ -617,8 +618,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="paidNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_cashind 
-						else //pl_departure/pd_cashind"/>
+						if ($adidMode = 'A') then $adidPath/pa_cashind 
+						else $adidPath/pd_cashind"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'paid'"/>
 						<xsl:with-param name="node">
@@ -629,8 +630,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="pax1Node" select="
-						if ($adidMode = 'A') then //pl_arrival/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_paxf 
-						else //pl_departure/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_paxf"/>
+						if ($adidMode = 'A') then $adidPath/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_paxf 
+						else $adidPath/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_paxf"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'pax1'"/>
 						<xsl:with-param name="node">
@@ -641,8 +642,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="pax2Node" select="
-						if ($adidMode = 'A') then //pl_arrival/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_paxc 
-						else //pl_departure/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_paxc"/>
+						if ($adidMode = 'A') then $adidPath/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_paxc 
+						else $adidPath/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_paxc"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'pax2'"/>
 						<xsl:with-param name="node">
@@ -653,8 +654,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="pax3Node" select="
-						if ($adidMode = 'A') then //pl_arrival/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_paxy 
-						else //pl_departure/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_paxy"/>
+						if ($adidMode = 'A') then $adidPath/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_paxy 
+						else $adidPath/pl_departureloadstatistics_list/pl_departureloadstatistics/pdls_paxy"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'pax3'"/>
 						<xsl:with-param name="node">
@@ -665,8 +666,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="paxfNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_transferpax 
-						else //pl_departure/pd_transferpax"/>
+						if ($adidMode = 'A') then $adidPath/pa_transferpax 
+						else $adidPath/pd_transferpax"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'paxf'"/>
 						<xsl:with-param name="node">
@@ -677,8 +678,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="paxiNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_transitpax 
-						else //pl_departure/pd_transitpax"/>
+						if ($adidMode = 'A') then $adidPath/pa_transitpax 
+						else $adidPath/pd_transitpax"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'paxi'"/>
 						<xsl:with-param name="node">
@@ -689,8 +690,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="paxtNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_totalpax 
-						else //pl_departure/pd_totalpax"/>
+						if ($adidMode = 'A') then $adidPath/pa_totalpax 
+						else $adidPath/pd_totalpax"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'paxt'"/>
 						<xsl:with-param name="node">
@@ -701,8 +702,8 @@
 					</xsl:call-template>
 
 					<xsl:variable name="ssrcNode" select="
-						if ($adidMode = 'A') then //pl_arrival/paa_ssrcode 
-						else //pl_departure/pad_ssrcode"/>
+						if ($adidMode = 'A') then $adidPath/paa_ssrcode 
+						else $adidPath/pad_ssrcode"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'ssrc'"/>
 						<xsl:with-param name="node">
@@ -713,23 +714,24 @@
 					</xsl:call-template>
 
 					<xsl:variable name="trknNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_externalflightnumber 
-						else //pl_departure/pd_externalflightnumber"/>
+						if ($adidMode = 'A') then $adidPath/pa_externalflightnumber 
+						else $adidPath/pd_externalflightnumber"/>
+					<xsl:variable name="trknStr" select="string($trknNode[1])"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'trkn'"/>
 						<xsl:with-param name="node">
-							<field action="{$trknNode/@action}">
+							<field action="{$trknNode[1]/@action}">
 								<xsl:value-of select="
-									if (string-length($trknNode) > 4) 
-									then substring($trknNode, 3) 
-									else $trknNode"/>
+									if (string-length($trknStr) > 4) 
+									then substring($trknStr, 3) 
+									else $trknStr"/>
 							</field>
 						</xsl:with-param>
 					</xsl:call-template>
 
 					<xsl:variable name="useuNode" select="
-						if ($adidMode = 'A') then //pl_arrival/pa_moduser 
-						else //pl_departure/pd_moduser"/>
+						if ($adidMode = 'A') then $adidPath/pa_moduser 
+						else $adidPath/pd_moduser"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'useu'"/>
 						<xsl:with-param name="node">
@@ -739,7 +741,7 @@
 						</xsl:with-param>
 					</xsl:call-template>
 
-					<xsl:variable name="etotNode" select="//pl_departure/pd_etot"/>
+					<xsl:variable name="etotNode" select="$adidPath/pd_etot"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'etot'"/>
 						<xsl:with-param name="node">
@@ -883,7 +885,7 @@
 						ARRIVAL-ONLY FIELDS (action-filtered)
 						============================================================ -->
 					<xsl:if test="$adidMode = 'A'">
-						<xsl:variable name="org3Node" select="//pl_arrival/pa_rap_refpreviousairport/ref_airport/rap_iata3lc"/>
+						<xsl:variable name="org3Node" select="$adidPath/pa_rap_refpreviousairport/ref_airport/rap_iata3lc"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'org3'"/>
 							<xsl:with-param name="node">
@@ -893,7 +895,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="org4Node" select="//pl_arrival/pa_rap_refpreviousairport/ref_airport/rap_icao4lc"/>
+						<xsl:variable name="org4Node" select="$adidPath/pa_rap_refpreviousairport/ref_airport/rap_icao4lc"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'org4'"/>
 							<xsl:with-param name="node">
@@ -903,7 +905,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="divrNode" select="//pl_arrival/pa_diversiontime"/>
+						<xsl:variable name="divrNode" select="$adidPath/pa_diversiontime"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'divr'"/>
 							<xsl:with-param name="node">
@@ -913,7 +915,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="racoNode" select="//pl_arrival/pl_atcarrival_list/pl_atcarrival/paa_firstcontact"/>
+						<xsl:variable name="racoNode" select="$adidPath/pl_atcarrival_list/pl_atcarrival/paa_firstcontact"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'raco'"/>
 							<xsl:with-param name="node">
@@ -923,7 +925,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 						
-						<xsl:variable name="ifraNode" select="//pl_arrival/pl_atcarrival_list/pl_atcarrival/paa_flightrule"/>
+						<xsl:variable name="ifraNode" select="$adidPath/pl_atcarrival_list/pl_atcarrival/paa_flightrule"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'ifra'"/>
 							<xsl:with-param name="node">
@@ -933,7 +935,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="fplaNode" select="//pl_arrival/pa_fplactivationtime"/>
+						<xsl:variable name="fplaNode" select="$adidPath/pa_fplactivationtime"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'fpla'"/>
 							<xsl:with-param name="node">
@@ -943,7 +945,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="bbaaNode" select="//pl_arrival/pa_onbridge"/>
+						<xsl:variable name="bbaaNode" select="$adidPath/pa_onbridge"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'bbaa'"/>
 							<xsl:with-param name="node">
@@ -953,7 +955,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="tmoaNode" select="//pl_arrival/pa_fnlt"/>
+						<xsl:variable name="tmoaNode" select="$adidPath/pa_firt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'tmoa'"/>
 							<xsl:with-param name="node">
@@ -963,7 +965,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="rwyaNode" select="//pl_arrival/pa_rrwy_runway"/>
+						<xsl:variable name="rwyaNode" select="$adidPath/pa_rrwy_runway"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'rwya'"/>
 							<xsl:with-param name="node">
@@ -974,7 +976,7 @@
 						</xsl:call-template>
 
 						<!-- Arrival time fields -->
-						<xsl:variable name="aibtNode" select="//pl_arrival/pa_aibt"/>
+						<xsl:variable name="aibtNode" select="$adidPath/pa_aibt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'aibt'"/>
 							<xsl:with-param name="node">
@@ -992,7 +994,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 						
-						<xsl:variable name="aldtNode" select="//pl_arrival/pa_aldt"/>
+						<xsl:variable name="aldtNode" select="$adidPath/pa_aldt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'aldt'"/>
 							<xsl:with-param name="node">
@@ -1010,7 +1012,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 						
-						<xsl:variable name="eibtOriginalNode" select="//pl_arrival/pa_eibt"/>
+						<xsl:variable name="eibtOriginalNode" select="$adidPath/pa_eibt"/>
 						<xsl:variable name="hasAldt" select="normalize-space($aldtNode) != ''"/>
 						<xsl:variable name="hasEibt" select="normalize-space($eibtOriginalNode) != ''"/>
 						<xsl:variable name="eibtNode" select="if ($hasAldt) then $aldtNode else $eibtOriginalNode"/>
@@ -1040,7 +1042,7 @@
 						</xsl:call-template>
 
 						<!-- <xsl:if test="not($hasAldt and $hasEibt)"> -->
-							<xsl:variable name="arrRem1Node" select="//pl_arrival/pa_rrmk_remark"/>
+							<xsl:variable name="arrRem1Node" select="$adidPath/pa_rrmk_remark"/>
 							<xsl:call-template name="getValue">
 								<xsl:with-param name="tagName" select="'rem1'"/>
 								<xsl:with-param name="forceEmit" select="true()"/>
@@ -1052,7 +1054,7 @@
 							</xsl:call-template>
 						<!-- </xsl:if> -->
 
-						<xsl:variable name="eldtNode" select="//pl_arrival/pa_eldt"/>
+						<xsl:variable name="eldtNode" select="$adidPath/pa_eldt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'eldt'"/>
 							<xsl:with-param name="node">
@@ -1062,7 +1064,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="exitNode" select="//pl_arrival/pa_exit"/>
+						<xsl:variable name="exitNode" select="$adidPath/pa_exit"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'exit'"/>
 							<xsl:with-param name="node">
@@ -1080,7 +1082,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 						
-						<xsl:variable name="starNode" select="//pl_arrival/pa_star"/>
+						<xsl:variable name="starNode" select="$adidPath/pa_star"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'star'"/>
 							<xsl:with-param name="node">
@@ -1090,7 +1092,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 						
-						<xsl:variable name="tldtNode" select="//pl_arrival/pa_tldt"/>
+						<xsl:variable name="tldtNode" select="$adidPath/pa_tldt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'tldt'"/>
 							<xsl:with-param name="node">
@@ -1100,7 +1102,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="vipaNode" select="//pl_arrival/pa_vipind"/>
+						<xsl:variable name="vipaNode" select="$adidPath/pa_vipind"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'vipa'"/>
 							<xsl:with-param name="node">
@@ -1110,7 +1112,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 						
-						<xsl:variable name="trmaNode" select="//pl_arrival/pa_rtrm_terminal"/>
+						<xsl:variable name="trmaNode" select="$adidPath/pa_rtrm_terminal"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'trma'"/>
 							<xsl:with-param name="node">
@@ -1120,7 +1122,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="acorNode" select="//pl_arrival/pl_atcarrival_list/pl_atcarrival/paa_firstcontact"/>
+						<xsl:variable name="acorNode" select="$adidPath/pl_atcarrival_list/pl_atcarrival/paa_firstcontact"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'acor'"/>
 							<xsl:with-param name="node">
@@ -1253,7 +1255,7 @@
 						DEPARTURE-ONLY FIELDS (action-filtered)
 						============================================================ -->
 					<xsl:if test="$adidMode = 'D'">
-						<xsl:variable name="des3Node" select="//pl_departure/pd_rap_refdestinationairport/ref_airport/rap_iata3lc"/>
+						<xsl:variable name="des3Node" select="$adidPath/pd_rap_refdestinationairport/ref_airport/rap_iata3lc"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'des3'"/>
 							<xsl:with-param name="node">
@@ -1263,7 +1265,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="des4Node" select="//pl_departure/pd_rap_refdestinationairport/ref_airport/rap_icao4lc"/>
+						<xsl:variable name="des4Node" select="$adidPath/pd_rap_refdestinationairport/ref_airport/rap_icao4lc"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'des4'"/>
 							<xsl:with-param name="node">
@@ -1273,7 +1275,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="ctotNode" select="//pl_departure/pd_ctot"/>
+						<xsl:variable name="ctotNode" select="$adidPath/pd_ctot"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'ctot'"/>
 							<xsl:with-param name="node">
@@ -1291,7 +1293,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 						
-						<xsl:variable name="deldNode" select="//pl_departure/pd_delay"/>
+						<xsl:variable name="deldNode" select="$adidPath/pd_delay"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'deld'"/>
 							<xsl:with-param name="node">
@@ -1301,7 +1303,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="fpldNode" select="//pl_departure/pd_fplactivationtime"/>
+						<xsl:variable name="fpldNode" select="$adidPath/pd_fplactivationtime"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'fpld'"/>
 							<xsl:with-param name="node">
@@ -1311,7 +1313,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="bbfaNode" select="//pl_departure/pd_offbridge"/>
+						<xsl:variable name="bbfaNode" select="$adidPath/pd_offbridge"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'bbfa'"/>
 							<xsl:with-param name="node">
@@ -1321,7 +1323,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="fcalNode" select="//pl_departure/pd_secondcall"/>
+						<xsl:variable name="fcalNode" select="$adidPath/pd_secondcall"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'fcal'"/>
 							<xsl:with-param name="node">
@@ -1331,7 +1333,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="boacNode" select="//pl_departure/pd_gotogate"/>
+						<xsl:variable name="boacNode" select="$adidPath/pd_gotogate"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'boac'"/>
 							<xsl:with-param name="node">
@@ -1341,7 +1343,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="rwydNode" select="//pl_departure/pd_rrwy_runway"/>
+						<xsl:variable name="rwydNode" select="$adidPath/pd_rrwy_runway"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'rwyd'"/>
 							<xsl:with-param name="node">
@@ -1352,7 +1354,7 @@
 						</xsl:call-template>
 
 						<!-- Departure time fields -->
-						<xsl:variable name="aobtNode" select="//pl_departure/pd_aobt"/>
+						<xsl:variable name="aobtNode" select="$adidPath/pd_aobt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'aobt'"/>
 							<xsl:with-param name="node">
@@ -1370,7 +1372,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 						
-						<xsl:variable name="atotNode" select="//pl_departure/pd_atot"/>
+						<xsl:variable name="atotNode" select="$adidPath/pd_atot"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'atot'"/>
 							<xsl:with-param name="node">
@@ -1388,7 +1390,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 						
-						<xsl:variable name="eobtNode" select="//pl_departure/pd_eobt"/>
+						<xsl:variable name="eobtNode" select="$adidPath/pd_eobt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'eobt'"/>
 							<xsl:with-param name="node">
@@ -1414,7 +1416,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="depRem1Node" select="//pl_departure/pd_rrmk_remark"/>
+						<xsl:variable name="depRem1Node" select="$adidPath/pd_rrmk_remark"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'rem1'"/>
 							<xsl:with-param name="forceEmit" select="true()"/>
@@ -1425,7 +1427,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="exotNode" select="//pl_departure/pd_exot"/>
+						<xsl:variable name="exotNode" select="$adidPath/pd_exot"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'exot'"/>
 							<xsl:with-param name="node">
@@ -1443,7 +1445,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="aghtNode" select="//pl_departure/pd_aght"/>
+						<xsl:variable name="aghtNode" select="$adidPath/pd_aght"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'aght'"/>
 							<xsl:with-param name="node">
@@ -1453,7 +1455,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="tobcNode" select="//pl_departure/pd_tobtchanges"/>
+						<xsl:variable name="tobcNode" select="$adidPath/pd_tobtchanges"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'tobc'"/>
 							<xsl:with-param name="node">
@@ -1463,7 +1465,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="vipdNode" select="//pl_departure/pd_vipind"/>
+						<xsl:variable name="vipdNode" select="$adidPath/pd_vipind"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'vipd'"/>
 							<xsl:with-param name="node">
@@ -1473,7 +1475,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="trmdNode" select="//pl_departure/pd_rtrm_terminal"/>
+						<xsl:variable name="trmdNode" select="$adidPath/pd_rtrm_terminal"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'trmd'"/>
 							<xsl:with-param name="node">
@@ -1483,7 +1485,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="ifrdNode" select="//pl_departure/pd_flightrule"/>
+						<xsl:variable name="ifrdNode" select="$adidPath/pd_flightrule"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'ifrd'"/>
 							<xsl:with-param name="node">
@@ -1493,7 +1495,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="acgtNode" select="//pl_departure/pd_acgt"/>
+						<xsl:variable name="acgtNode" select="$adidPath/pd_acgt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'acgt'"/>
 							<xsl:with-param name="node">
@@ -1503,7 +1505,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="acztNode" select="//pl_departure/pd_aczt"/>
+						<xsl:variable name="acztNode" select="$adidPath/pd_aczt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'aczt'"/>
 							<xsl:with-param name="node">
@@ -1513,7 +1515,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="aegtNode" select="//pl_departure/pd_aegt"/>
+						<xsl:variable name="aegtNode" select="$adidPath/pd_aegt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'aegt'"/>
 							<xsl:with-param name="node">
@@ -1523,7 +1525,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="aeztNode" select="//pl_departure/pd_aezt"/>
+						<xsl:variable name="aeztNode" select="$adidPath/pd_aezt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'aezt'"/>
 							<xsl:with-param name="node">
@@ -1532,16 +1534,18 @@
 								</field>
 							</xsl:with-param>
 						</xsl:call-template>
+						
+						<xsl:variable name="ardtNode" select="$adidPath/pd_ardt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'ardt'"/>
 							<xsl:with-param name="node">
 								<field action="{$aeztNode/@action}">
-									<xsl:value-of select="custom:convertDate($aeztNode)"/>
+									<xsl:value-of select="custom:convertDate($ardtNode)"/>
 								</field>
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="arztNode" select="//pl_departure/pd_arzt"/>
+						<xsl:variable name="arztNode" select="$adidPath/pd_arzt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'arzt'"/>
 							<xsl:with-param name="node">
@@ -1551,7 +1555,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 						
-						<xsl:variable name="asatNode" select="//pl_departure/pd_asat"/>
+						<xsl:variable name="asatNode" select="$adidPath/pd_asat"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'asat'"/>
 							<xsl:with-param name="node">
@@ -1561,7 +1565,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="asbtNode" select="//pl_departure/pd_asbt"/>
+						<xsl:variable name="asbtNode" select="$adidPath/pd_asbt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'asbt'"/>
 							<xsl:with-param name="node">
@@ -1571,7 +1575,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="asrtNode" select="//pl_departure/pd_asrt"/>
+						<xsl:variable name="asrtNode" select="$adidPath/pd_asrt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'asrt'"/>
 							<xsl:with-param name="node">
@@ -1581,7 +1585,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="ecztNode" select="//pl_departure/pd_eczt"/>
+						<xsl:variable name="ecztNode" select="$adidPath/pd_eczt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'eczt'"/>
 							<xsl:with-param name="node">
@@ -1591,7 +1595,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="eeztNode" select="//pl_departure/pd_eezt"/>
+						<xsl:variable name="eeztNode" select="$adidPath/pd_eezt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'eezt'"/>
 							<xsl:with-param name="node">
@@ -1601,7 +1605,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="erztNode" select="//pl_departure/pd_erzt"/>
+						<xsl:variable name="erztNode" select="$adidPath/pd_erzt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'erzt'"/>
 							<xsl:with-param name="node">
@@ -1611,7 +1615,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="rtotNode" select="//pl_departure/pd_rtot"/>
+						<xsl:variable name="rtotNode" select="$adidPath/pd_rtot"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'rtot'"/>
 							<xsl:with-param name="node">
@@ -1621,7 +1625,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="stotNode" select="//pl_departure/pd_stot"/>
+						<xsl:variable name="stotNode" select="$adidPath/pd_stot"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'stot'"/>
 							<xsl:with-param name="node">
@@ -1631,7 +1635,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="tobtNode" select="//pl_departure/pd_tobt"/>
+						<xsl:variable name="tobtNode" select="$adidPath/pd_tobt"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'tobt'"/>
 							<xsl:with-param name="node">
@@ -1643,7 +1647,7 @@
 
 						<xsl:variable name="isIDEP" select="$adidMode = 'D' and 
 							$originator = 'IDEP'"/>
-						<xsl:variable name="tsatNode" select="//pl_departure/pd_tsat"/>
+						<xsl:variable name="tsatNode" select="$adidPath/pd_tsat"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'tsat'"/>
 							<xsl:with-param name="forceEmit" select="$isIDEP"/>
@@ -1654,7 +1658,7 @@
 							</xsl:with-param>
 						</xsl:call-template>
 
-						<xsl:variable name="ttotNode" select="//pl_departure/pd_ttot"/>
+						<xsl:variable name="ttotNode" select="$adidPath/pd_ttot"/>
 						<xsl:call-template name="getValue">
 							<xsl:with-param name="tagName" select="'ttot'"/>
 							<xsl:with-param name="node">
@@ -1665,9 +1669,9 @@
 						</xsl:call-template>
 
 						<counter>
-							<xsl:value-of select="//pl_departure/pd_counters"/>
+							<xsl:value-of select="$adidPath/pd_counters"/>
 						</counter>
-						<xsl:variable name="terminal" select="//pl_departure/pd_rtrm_terminal"/>
+						<xsl:variable name="terminal" select="$adidPath/pd_rtrm_terminal"/>
 						<lstFidsCcatab>
 							<xsl:for-each select="//pl_desk">
 								<xsl:variable name="ckicCode" select="pdk_rcnt_counter"/>
@@ -1677,7 +1681,7 @@
 											<!-- 1. ดึง action จาก pl_desk ก่อน -->
 											<xsl:variable name="pldeskAction" select="@action"/>
 											<!-- 2. ดึง action จาก pd_counters กรณีที่ pl_desk ไม่มี -->
-											<xsl:variable name="pdcountersAction" select="//pl_departure/pd_counters/@action"/>
+											<xsl:variable name="pdcountersAction" select="$adidPath/pd_counters/@action"/>
 											<xsl:value-of select="if (string($pldeskAction)) then $pldeskAction else $pdcountersAction"/>
 										</action>
 										<flnu><xsl:value-of select="pdk_idseq"/></flnu>
@@ -1715,8 +1719,8 @@
 					</route>
 					<lstRouting>
 						<xsl:variable name="routingNode" select="
-							if ($adidMode = 'A') then //pl_arrival/pl_routing_list/pl_routing/prt_rap_refairport/ref_airport 
-							else //pl_departure/pl_routing_list/pl_routing/prt_rap_refairport/ref_airport"/>
+							if ($adidMode = 'A') then $adidPath/pl_routing_list/pl_routing/prt_rap_refairport/ref_airport 
+							else $adidPath/pl_routing_list/pl_routing/prt_rap_refairport/ref_airport"/>
 						<xsl:for-each select="$routingNode">
 							<routing>
 								<iata><xsl:value-of select="rap_iata3lc"/></iata>

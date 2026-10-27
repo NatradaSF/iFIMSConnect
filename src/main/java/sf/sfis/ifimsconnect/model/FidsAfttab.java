@@ -1987,6 +1987,9 @@ public class FidsAfttab implements Serializable {
 	@Column(name = "RDTO", length = 1)
 	private String rdto;
 
+	@Column(name = "ROUTE", length = 50)
+	private String route;
+
 	@Transient
 	private String counter;
 	
@@ -1994,9 +1997,6 @@ public class FidsAfttab implements Serializable {
 	@JacksonXmlElementWrapper(localName = "lstFidsCcatab")
 	@JacksonXmlProperty(localName = "fidsCcatab")
 	private List<FidsCcatab> lstFidsCcatab;
-
-	@Transient
-	private String route;
 
 	@Transient
 	@JacksonXmlElementWrapper(localName = "lstRouting")

@@ -603,6 +603,9 @@ public class TranformFidsAfttab {
 	// ไม่ต้องผ่าน XSL ทั้งชุด)
 	void applyVial(FidsAfttab f, String hopo, boolean isArrival, String actionType) {
 		String route = f.getRoute();
+		route = extractFlightSegment(route, hopo, isArrival);
+		f.setRoute(route);
+		
 		List<String> vias = viaAirports(route, hopo, isArrival);
 		if (vias.isEmpty())
 			return;
@@ -710,37 +713,69 @@ public class TranformFidsAfttab {
 	 */
 
 	/**
-	 * รายชื่อสนามบิน VIA จาก route (คั่นด้วย "-") เทียบกับ hopo:
-	 * - Arrival: ฝั่งซ้ายของ hopo ยกเว้นซ้ายสุด → airports[1 .. hopoIdx-1]
-	 * - Departure: ฝั่งขวาของ hopo ยกเว้นขวาสุด → airports[hopoIdx+1 .. len-2]
-	 * เรียงตามลำดับใน route (ซ้าย→ขวา) คืน list ว่างถ้าไม่พบ hopo หรือไม่มี via.
+	 * ดึง Segment เส้นทางบินตาม Arrival / Departure
+	 * ตัวอย่าง: CCU-PBH-BKK-CCU-PBH (hopo: BKK)
+	 * - Arrival   -> "CCU-PBH-BKK"
+	 * - Departure -> "BKK-CCU-PBH"
 	 */
-	static List<String> viaAirports(String route, String hopo, boolean isArrival) {
-		List<String> vias = new ArrayList<>();
-		if (route == null || route.isEmpty()) {
-			return vias;
+	public static String extractFlightSegment(String route, String hopo, boolean isArrival) {
+		if (route == null || route.isEmpty() || hopo == null || hopo.isEmpty()) {
+			return "";
 		}
+
 		String[] airports = route.split("-");
-		int hopoIdx = -1;
-		for (int i = 0; i < airports.length; i++) {
-			if (hopo.equals(airports[i])) {
-				hopoIdx = i;
-				break;
-			}
-		}
-		if (hopoIdx < 0) {
-			return vias;
-		}
+		int hopoIdx = findHopoIndex(airports, hopo);
+		if (hopoIdx < 0) return route;
+
+		List<String> segment = new ArrayList<>();
 		if (isArrival) {
-			for (int i = 1; i < hopoIdx; i++) {
-				vias.add(airports[i]);
+			for (int i = 0; i <= hopoIdx; i++) {
+				segment.add(airports[i]);
 			}
 		} else {
-			for (int i = hopoIdx + 1; i < airports.length - 1; i++) {
-				vias.add(airports[i]);
+			for (int i = hopoIdx; i < airports.length; i++) {
+				segment.add(airports[i]);
+				// หากมี hopo ซ้ำในครึ่งหลัง ให้ตัดแค่สิ้นสุดรอบ
+				if (i > hopoIdx && hopo.equalsIgnoreCase(airports[i])) {
+					break;
+				}
 			}
 		}
+		return String.join("-", segment);
+	}
+
+	/**
+	 * ดึงเฉพาะสนามบินทางผ่าน (Via Airports) จาก Segment เส้นทางบิน
+	 * ตัวอย่าง: CCU-PBH-BKK -> ["PBH"]
+	 */
+	public static List<String> viaAirports(String route, String hopo, boolean isArrival) {
+		List<String> vias = new ArrayList<>();
+		
+		if (route == null || route.trim().isEmpty()) return vias;
+
+		String[] airports = route.split("-");
+		// ถ้ามีสนามบินน้อยกว่าหรือเท่ากับ 2 แห่ง (เช่น BKK-HKG) แปลว่าไม่มีสนามบินทางผ่าน
+		if (airports.length <= 2) {
+			return vias;
+		}
+
+		// ตัดสนามบินแรก (Origin) และสนามบินสุดท้าย (Destination) ออก
+		// เหลือเฉพาะสนามบินตรงกลางที่เป็น Via
+		for (int i = 1; i < airports.length - 1; i++) {
+			vias.add(airports[i]);
+		}
+
 		return vias;
+	}
+
+	// Private helper สำหรับหาตำแหน่ง hopo
+	private static int findHopoIndex(String[] airports, String hopo) {
+		for (int i = 0; i < airports.length; i++) {
+			if (hopo.equalsIgnoreCase(airports[i])) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	private void applySharedDerivations(FidsAfttab f, boolean isArrival) {

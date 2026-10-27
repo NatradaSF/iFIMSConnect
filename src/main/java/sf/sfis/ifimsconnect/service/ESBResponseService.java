@@ -399,7 +399,7 @@ public class ESBResponseService {
 		MSG.MSGSTREAMOUT.STATIC.RESOURCES resources = new MSG.MSGSTREAMOUT.STATIC.RESOURCES();
 		MSG.MSGSTREAMOUT.STATIC.RESOURCES.COMMONCOUNTERS commonCounter = new MSG.MSGSTREAMOUT.STATIC.RESOURCES.COMMONCOUNTERS();
 
-		// เซ็ตฟิลด์ตามโครงสร้าง Common Counter จากรูปภาพ
+		// เซ็ตฟิลด์ตามโครงสร้าง Common Counter
 		commonCounter.setCKIC(fidsCcatab.getCkic());
 		commonCounter.setALCD(fidsAfttab.getAlc2());
 		commonCounter.setCTYP(fidsCcatab.getCtyp());
@@ -798,6 +798,17 @@ public class ESBResponseService {
 		CONCAT.TOWINGS towings = new CONCAT.TOWINGS();
 		towings.setTOID(fidsAfttab.getToid());
 		towings.setTWTP("T");
+		if (generic.getADID() == ADID.A) {
+			towings.setPSTA(formatEmpty(fidsAfttab.getPsta()));
+			towings.setONBL(formatEmpty(fidsAfttab.getPaba()));
+			towings.setOFBL(formatEmpty(fidsAfttab.getPaea()));
+		}else{
+			towings.setPSTD(formatEmpty(fidsAfttab.getPstd()));
+			towings.setONBL(formatEmpty(fidsAfttab.getPdba()));
+			towings.setOFBL(formatEmpty(fidsAfttab.getPdea()));
+		}
+		towings.setACTS("");
+		towings.setACTE("");
 		towings.setSCHE("");
 		towings.setSCHS("");
 		concat.setTOWINGS(towings);
