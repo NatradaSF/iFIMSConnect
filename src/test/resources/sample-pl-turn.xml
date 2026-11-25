@@ -14,28 +14,96 @@
 		<pl_turn id="1006187446">
 			<pt_idseq>1006187446</pt_idseq>
 			<pl_stand_list>
-				<pl_stand action="update">
-					<pst_idseq>1004306977</pst_idseq>
+				<pl_stand action="insert">
+					<pst_idseq action="insert">1004388776</pst_idseq>
 					<pst_beginactual xsi:nil="true"/>
-					<pst_beginplan action="update" old="2026-09-18T04:45:00Z">2026-09-18T05:01:00Z</pst_beginplan>
+					<pst_beginplan action="insert">2026-11-05T09:39:00Z</pst_beginplan>
 					<pst_comments xsi:nil="true"/>
-					<pst_createtime>2026-09-16T16:44:06Z</pst_createtime>
+					<pst_createtime action="insert">2026-11-05T09:21:23Z</pst_createtime>
+					<pst_displaycode action="insert">I</pst_displaycode>
+					<pst_endactual xsi:nil="true"/>
+					<pst_endplan action="insert">2026-11-05T16:10:00Z</pst_endplan>
+					<pst_extraindicator xsi:nil="true"/>
+					<pst_gpuunits xsi:nil="true"/>
+					<pst_lockind action="insert">N</pst_lockind>
+					<pst_modtime action="insert">2026-11-05T09:21:23Z</pst_modtime>
+					<pst_moduser action="insert">admin</pst_moduser>
+					<pst_note xsi:nil="true"/>
+					<pst_order action="insert">99</pst_order>
+					<pst_pt_turn action="insert">1006266367</pst_pt_turn>
+					<pst_rmsc_scenario action="insert">1</pst_rmsc_scenario>
+					<pst_rsta_laststand xsi:nil="true"/>
+					<pst_rsta_refstand action="insert">F4@1</pst_rsta_refstand>
+					<pst_rsta_reftowstand action="insert">G5@1</pst_rsta_reftowstand>
+					<pst_rsta_stand action="insert">F4</pst_rsta_stand>
+					<pst_towbarind xsi:nil="true"/>
+					<pst_towbeginactual xsi:nil="true"/>
+					<pst_towbeginearliest xsi:nil="true"/>
+					<pst_towbeginlatest xsi:nil="true"/>
+					<pst_towbeginplan action="insert">2026-11-05T09:34:00Z</pst_towbeginplan>
+					<pst_towbeginproposed xsi:nil="true"/>
+					<pst_towcallsign xsi:nil="true"/>
+					<pst_towflightnumber xsi:nil="true"/>
+					<pst_towindicator action="insert">T</pst_towindicator>
+					<pst_towrequesttime xsi:nil="true"/>
+					<pst_towrestriction xsi:nil="true"/>
+				</pl_stand>
+				<pl_stand action="update">
+					<pst_idseq>1004388774</pst_idseq>
+					<pst_beginactual>2026-11-05T09:08:00Z</pst_beginactual>
+					<pst_beginplan>2026-11-05T08:28:00Z</pst_beginplan>
+					<pst_comments xsi:nil="true"/>
+					<pst_createtime>2026-11-05T08:17:41Z</pst_createtime>
 					<pst_displaycode>I</pst_displaycode>
 					<pst_endactual xsi:nil="true"/>
-					<pst_endplan>2026-09-18T05:50:00Z</pst_endplan>
+					<pst_endplan action="update" old="2026-11-05T16:10:00Z">2026-11-05T09:34:00Z</pst_endplan>
 					<pst_extraindicator xsi:nil="true"/>
 					<pst_gpuunits xsi:nil="true"/>
 					<pst_lockind>N</pst_lockind>
-					<pst_modtime action="update" old="2026-09-16T16:44:06Z">2026-09-18T02:45:52Z</pst_modtime>
-					<pst_moduser action="update" old="day">auto</pst_moduser>
+					<pst_modtime action="update" old="2026-11-05T09:08:39Z">2026-11-05T09:21:23Z</pst_modtime>
+					<pst_moduser>admin</pst_moduser>
 					<pst_note xsi:nil="true"/>
-					<pst_order>0</pst_order>
-					<pst_pt_turn>1006187446</pst_pt_turn>
+					<pst_order action="update" old="99">50</pst_order>
+					<pst_pt_turn>1006266367</pst_pt_turn>
 					<pst_rmsc_scenario>1</pst_rmsc_scenario>
 					<pst_rsta_laststand xsi:nil="true"/>
-					<pst_rsta_refstand>HOLD@1</pst_rsta_refstand>
+					<pst_rsta_refstand>G5@1</pst_rsta_refstand>
+					<pst_rsta_reftowstand>G1@1</pst_rsta_reftowstand>
+					<pst_rsta_stand>G5</pst_rsta_stand>
+					<pst_towbarind xsi:nil="true"/>
+					<pst_towbeginactual>2026-11-05T08:41:00Z</pst_towbeginactual>
+					<pst_towbeginearliest xsi:nil="true"/>
+					<pst_towbeginlatest xsi:nil="true"/>
+					<pst_towbeginplan>2026-11-05T08:23:00Z</pst_towbeginplan>
+					<pst_towbeginproposed xsi:nil="true"/>
+					<pst_towcallsign xsi:nil="true"/>
+					<pst_towflightnumber xsi:nil="true"/>
+					<pst_towindicator>T</pst_towindicator>
+					<pst_towrequesttime xsi:nil="true"/>
+					<pst_towrestriction xsi:nil="true"/>
+				</pl_stand>
+				<pl_stand>
+					<pst_idseq>1004385870</pst_idseq>
+					<pst_beginactual>2026-11-05T08:12:00Z</pst_beginactual>
+					<pst_beginplan>2026-11-05T08:16:00Z</pst_beginplan>
+					<pst_comments xsi:nil="true"/>
+					<pst_createtime>2026-11-03T16:43:52Z</pst_createtime>
+					<pst_displaycode>I</pst_displaycode>
+					<pst_endactual>2026-11-05T08:41:00Z</pst_endactual>
+					<pst_endplan>2026-11-05T08:23:00Z</pst_endplan>
+					<pst_extraindicator xsi:nil="true"/>
+					<pst_gpuunits xsi:nil="true"/>
+					<pst_lockind>N</pst_lockind>
+					<pst_modtime>2026-11-05T08:41:39Z</pst_modtime>
+					<pst_moduser>admin</pst_moduser>
+					<pst_note xsi:nil="true"/>
+					<pst_order>1</pst_order>
+					<pst_pt_turn>1006266367</pst_pt_turn>
+					<pst_rmsc_scenario>1</pst_rmsc_scenario>
+					<pst_rsta_laststand xsi:nil="true"/>
+					<pst_rsta_refstand>G1@1</pst_rsta_refstand>
 					<pst_rsta_reftowstand xsi:nil="true"/>
-					<pst_rsta_stand>HOLD</pst_rsta_stand>
+					<pst_rsta_stand>G1</pst_rsta_stand>
 					<pst_towbarind xsi:nil="true"/>
 					<pst_towbeginactual xsi:nil="true"/>
 					<pst_towbeginearliest xsi:nil="true"/>
@@ -98,12 +166,12 @@
 					<pa_etotoutstation xsi:nil="true"/>
 					<pa_exit>10</pa_exit>
 					<pa_exitsent xsi:nil="true"/>
-					<pa_externalflightnumber>JD419</pa_externalflightnumber>
+					<pa_externalflightnumber>JD419T</pa_externalflightnumber>
 					<pa_externalsystemid xsi:nil="true"/>
 					<pa_failediatamessages>0</pa_failediatamessages>
 					<pa_firstbag xsi:nil="true"/>
 					<pa_firt xsi:nil="true"/>
-					<pa_flightnumber>JD419</pa_flightnumber>
+					<pa_flightnumber>JD419T</pa_flightnumber>
 					<pa_fnlt xsi:nil="true"/>
 					<pa_fplactivationtime xsi:nil="true"/>
 					<pa_fuelrequired xsi:nil="true"/>
@@ -120,7 +188,7 @@
 					<pa_nextinfotime xsi:nil="true"/>
 					<pa_onbridge xsi:nil="true"/>
 					<pa_operator>CBJ</pa_operator>
-					<pa_operatorflightnumber>JD419</pa_operatorflightnumber>
+					<pa_operatorflightnumber>JD419T</pa_operatorflightnumber>
 					<pa_opscomment xsi:nil="true"/>
 					<pa_pa_mainflight xsi:nil="true"/>
 					<pa_paymentmode>I</pa_paymentmode>
@@ -427,7 +495,7 @@
 							<pag_moduser action="update" old="day">auto</pag_moduser>
 							<pag_note xsi:nil="true"/>
 							<pag_pa_arrival>1007806388</pag_pa_arrival>
-							<pag_pa_flightnumber>JD419</pag_pa_flightnumber>
+							<pag_pa_flightnumber>JD419T</pag_pa_flightnumber>
 							<pag_publiccomment xsi:nil="true"/>
 							<pag_rgt_gate>HOLD</pag_rgt_gate>
 							<pag_rgt_lastgate xsi:nil="true"/>
@@ -482,7 +550,7 @@
 							<pbb_moduser action="update" old="day">auto</pbb_moduser>
 							<pbb_note xsi:nil="true"/>
 							<pbb_pa_arrival>1007806388</pbb_pa_arrival>
-							<pbb_pa_flightnumber>JD419</pbb_pa_flightnumber>
+							<pbb_pa_flightnumber>JD419T</pbb_pa_flightnumber>
 							<pbb_publiccomment xsi:nil="true"/>
 							<pbb_rbb_baggagebelt>HOLD</pbb_rbb_baggagebelt>
 							<pbb_rbb_lastbaggagebelt xsi:nil="true"/>
@@ -534,7 +602,7 @@
 							<pgra_moduser>day</pgra_moduser>
 							<pgra_note xsi:nil="true"/>
 							<pgra_pa_arrival>1007806388</pgra_pa_arrival>
-							<pgra_pa_flightnumber>JD419</pgra_pa_flightnumber>
+							<pgra_pa_flightnumber>JD419T</pgra_pa_flightnumber>
 							<pgra_rgr_lastresource xsi:nil="true"/>
 							<pgra_rgr_refresource>HOLD@1<ref_genericresource>
 									<rgr_capacity>-1</rgr_capacity>
@@ -620,9 +688,9 @@
 					<pl_transferpax_list/>
 				</pl_arrival>
 			</pt_pa_arrival>
-			<pt_pd_departure>1007806389<pl_departure>
+			<pt_pd_departure>1007806389<pl_departure action="update">
 					<pd_idseq>1007806389</pd_idseq>
-					<pd_acgt xsi:nil="true"/>
+					<pd_acgt action="update" old="">2026-11-03T07:15:00Z</pd_acgt>
 					<pd_aczt xsi:nil="true"/>
 					<pd_adc xsi:nil="true"/>
 					<pd_additionalinfo xsi:nil="true"/>
@@ -862,22 +930,22 @@
 						</ref_countrytype>
 					</pd_rctt_countrytype>
 					<pd_registration xsi:nil="true"/>
-					<pd_rfst_flightstatus>S</pd_rfst_flightstatus>
-					<pd_rfst_refflightstatus>DS<ref_flightstatus>
+					<pd_rfst_flightstatus action="update" old="S">H</pd_rfst_flightstatus>
+					<pd_rfst_refflightstatus action="update" old="DS">DH<ref_flightstatus action="update">
 							<rfst_arrdepind>D</rfst_arrdepind>
-							<rfst_code>S</rfst_code>
-							<rfst_code3l>PLN</rfst_code3l>
+							<rfst_code action="update" old="S">H</rfst_code>
+							<rfst_code3l action="update" old="PLN">GHS</rfst_code3l>
 							<rfst_createtime>2025-04-17T13:14:48Z</rfst_createtime>
-							<rfst_description>Scheduled, initial status after flight was created</rfst_description>
-							<rfst_idcode>DS</rfst_idcode>
+							<rfst_description action="update" old="Scheduled, initial status after flight was created">Actual Ground Handling Started (no separte CDM status)</rfst_description>
+							<rfst_idcode action="update" old="DS">DH</rfst_idcode>
 							<rfst_legacystatus>S</rfst_legacystatus>
 							<rfst_minimumturnorder xsi:nil="true"/>
 							<rfst_modtime>2025-04-17T13:14:48Z</rfst_modtime>
 							<rfst_moduser>loaded</rfst_moduser>
-							<rfst_order>0</rfst_order>
+							<rfst_order action="update" old="0">60</rfst_order>
 							<rfst_rrmk_refremark xsi:nil="true"/>
 							<rfst_rrmk_remark xsi:nil="true"/>
-							<rfst_timestamp>PdSobt</rfst_timestamp>
+							<rfst_timestamp action="update" old="PdSobt">PdAcgt</rfst_timestamp>
 						</ref_flightstatus>
 					</pd_rfst_refflightstatus>
 					<pd_rha_agentbag xsi:nil="true"/>
@@ -1191,9 +1259,43 @@
 			<pt_rmsc_scenario>1</pt_rmsc_scenario>
 			<pt_routing>HGH-BKK-HGH</pt_routing>
 			<pt_routingiata3lc>HGH-BKK-HGH</pt_routingiata3lc>
-			<pt_rsta_currentstand xsi:nil="true"/>
-			<pt_rsta_refcurrentstand>
-				<ref_stand/>
+			<pt_rsta_currentstand action="update" old="">E6</pt_rsta_currentstand>
+			<pt_rsta_refcurrentstand action="update" old="">E6@1<ref_stand action="update">
+					<rsta_angle xsi:nil="true"/>
+					<rsta_capacity action="update" old="">1</rsta_capacity>
+					<rsta_cctvstream xsi:nil="true"/>
+					<rsta_code action="update" old="">E6</rsta_code>
+					<rsta_createtime action="update" old="">2025-04-16T13:32:56Z</rsta_createtime>
+					<rsta_description action="update" old="">Stand E6</rsta_description>
+					<rsta_displaytext xsi:nil="true"/>
+					<rsta_dockingind action="update" old="">Y</rsta_dockingind>
+					<rsta_elevatorind xsi:nil="true"/>
+					<rsta_eqconstraint action="update" old="">L</rsta_eqconstraint>
+					<rsta_externalid xsi:nil="true"/>
+					<rsta_fuelpitind action="update" old="">Y</rsta_fuelpitind>
+					<rsta_gpuind action="update" old="">Y</rsta_gpuind>
+					<rsta_gpuname xsi:nil="true"/>
+					<rsta_idcode action="update" old="">E6@1</rsta_idcode>
+					<rsta_latitude xsi:nil="true"/>
+					<rsta_length xsi:nil="true"/>
+					<rsta_longitude xsi:nil="true"/>
+					<rsta_marsind action="update" old="">N</rsta_marsind>
+					<rsta_modtime action="update" old="">2026-02-25T06:21:24Z</rsta_modtime>
+					<rsta_moduser action="update" old="">admin</rsta_moduser>
+					<rsta_owner xsi:nil="true"/>
+					<rsta_pdgs_status xsi:nil="true"/>
+					<rsta_ract_maximumaircrafttype action="update" old="">B744</rsta_ract_maximumaircrafttype>
+					<rsta_ral_airline xsi:nil="true"/>
+					<rsta_rco_concourse action="update" old="">E</rsta_rco_concourse>
+					<rsta_rctt_countrytype action="update" old="">I</rsta_rctt_countrytype>
+					<rsta_rgt_gate action="update" old="">E6</rsta_rgt_gate>
+					<rsta_rgt_refgate action="update" old="">E6@1</rsta_rgt_refgate>
+					<rsta_rmsc_scenario action="update" old="">1</rsta_rmsc_scenario>
+					<rsta_rsna_area xsi:nil="true"/>
+					<rsta_validfrom action="update" old="">2020-05-01T00:00:00Z</rsta_validfrom>
+					<rsta_validto xsi:nil="true"/>
+					<rsta_width xsi:nil="true"/>
+				</ref_stand>
 			</pt_rsta_refcurrentstand>
 			<pt_sibt>2026-09-18T04:45:00Z</pt_sibt>
 			<pt_sobt>2026-09-18T05:50:00Z</pt_sobt>

@@ -14,11 +14,16 @@
     </soap-env:Header>
     <soap-env:Body>
         <pl_turn>
+			<pl_stand_list>
+				<pl_stand>
+					<pst_rsta_stand>G1</pst_rsta_stand>
+				</pl_stand>
+			</pl_stand_list>
             <pt_pa_arrival>
                 <pl_arrival>
+                    <pa_idseq>2009911424</pa_idseq>
                     <pa_aibt>2026-06-15T04:10:00Z</pa_aibt>
                     <pa_flightnumber>8M 338</pa_flightnumber>
-                    <pa_rsta_stand>G1</pa_rsta_stand>
                     <pa_sibt>2026-06-15T04:30:00Z</pa_sibt>
                     <pa_ract_aircrafttype>B77L
                         <ref_aircrafttype>

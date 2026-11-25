@@ -1,0 +1,54 @@
+package sf.sfis.ifimsconnect.controller;
+
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import sf.sfis.ifimsconnect.service.SubscribeRequestService;
+
+class AosManualControllerTest {
+    private SubscribeRequestService service;
+    private MockMvc mvc;
+    private static final String BODY = """
+        {"startTime":"2026-11-24T00:00:00","endTime":"2026-11-25T23:59:59","dataType":"pl_turn"}
+        """;
+
+    @BeforeEach void setup() {
+        service = mock(SubscribeRequestService.class);
+        mvc = MockMvcBuilders.standaloneSetup(new AosController(service)).build();
+    }
+
+    @Test void subscribeCallsExistingService() throws Exception {
+        mvc.perform(post("/api/aos/subscribe").contentType("application/json").content(BODY))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.success").value(true));
+        verify(service).subscribe("2026-11-24T00:00:00", "2026-11-25T23:59:59", "pl_turn");
+        verifyNoMoreInteractions(service);
+    }
+
+    @Test void datasetCallsDatasetService() throws Exception {
+            mvc.perform(post("/api/aos/dataset").contentType("application/json").content(BODY))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.operation").value("DATASET"));
+        verify(service).requestDataset("2026-11-24T00:00:00", "2026-11-25T23:59:59", "pl_turn");
+    }
+
+    @Test void invalidInputsDoNotSendMessages() throws Exception {
+        for (String body : new String[]{"{}", "not-json", BODY.replace("11-24", "02-30"),
+                BODY.replace("2026-11-24T00:00:00", "2026-11-26T00:00:00"),
+                BODY.replace("pl_turn", "invalid")}) {
+            mvc.perform(post("/api/aos/subscribe").contentType("application/json").content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(service);
+    }
+
+    @Test void failedSendDoesNotReturnSuccess() throws Exception {
+        doThrow(new IllegalStateException("Broker unavailable")).when(service).subscribe(anyString(), anyString(), anyString());
+        mvc.perform(post("/api/aos/subscribe").contentType("application/json").content(BODY))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.success").value(false));
+        mvc.perform(get("/api/aos/subscribe")).andExpect(status().isMethodNotAllowed());
+    }
+}

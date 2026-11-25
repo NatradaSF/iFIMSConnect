@@ -76,6 +76,54 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- helper สำหรับวนลูปตัด String VIAL ทีละ 120 ตัวอักษร เอาเฉพาะ 3 ตัวตั้งแต่ตำแหน่งที่ 2 -->
+  <xsl:template name="parseVialSegments">
+    <xsl:param name="str"/>
+    <xsl:if test="string-length($str) >= 4">
+      <xsl:variable name="code" select="normalize-space(substring($str, 2, 3))"/>
+      <xsl:variable name="rest" select="substring($str, 121)"/>
+      <xsl:if test="$code != ''">
+        <xsl:value-of select="concat('-', $code)"/>
+      </xsl:if>
+      <xsl:if test="string-length($rest) >= 4">
+        <xsl:call-template name="parseVialSegments">
+          <xsl:with-param name="str" select="$rest"/>
+        </xsl:call-template>
+      </xsl:if>
+    </xsl:if>
+  </xsl:template>
+  <!-- Template คำนวณ pt_routingiata3lc เต็มรูปแบบ -->
+  <xsl:template name="buildRouting">
+    <xsl:param name="hopo"/>
+    <xsl:param name="vial"/>
+    <xsl:param name="isDeparture"/>
+    
+    <xsl:variable name="parsedVials">
+      <xsl:call-template name="parseVialSegments">
+        <xsl:with-param name="str" select="$vial"/>
+      </xsl:call-template>
+    </xsl:variable>
+
+    <xsl:choose>
+      <xsl:when test="$isDeparture">
+        <!-- Departure: HOPO ขึ้นหน้าก่อน -> BKK-USM-VVO -->
+        <pt_routingiata3lc><xsl:value-of select="concat($hopo, $parsedVials)"/></pt_routingiata3lc>
+      </xsl:when>
+      <xsl:otherwise>
+        <!-- Arrival: HOPO ต่อท้าย -> USM-VVO-BKK -->
+        <xsl:variable name="cleanVials" select="substring($parsedVials, 2)"/> <!-- ตัด - ตัวแรกออก -->
+        <xsl:choose>
+          <xsl:when test="$cleanVials != ''">
+            <pt_routingiata3lc><xsl:value-of select="concat($cleanVials, '-', $hopo)"/></pt_routingiata3lc>
+          </xsl:when>
+          <xsl:otherwise>
+            <pt_routingiata3lc><xsl:value-of select="$hopo"/></pt_routingiata3lc>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <!-- ═══ belt (bhs) ═══ -->
   <xsl:template name="depBelt">
     <xsl:param name="baz"/><xsl:param name="bao"/><xsl:param name="bac"/>
@@ -103,9 +151,67 @@
   <!-- $g = INFOBJ_GENERIC, $f = INFOBJ_FLIGHT. STOA/STOD/CSGN ฝั่ง Java inject จาก generic
        (stdt/csgn) เสมอ → ที่นี่ pd_callsign/pd_sobt (dep) และ pa_callsign/pa_sibt (arr) emit เสมอ -->
 
+  <!-- Shared identity mapping for Flight/XMIDS and VDGS; callers retain their XML element order. -->
+  <xsl:template name="flightIdentity">
+    <xsl:param name="g"/>
+    <xsl:param name="prefix"/>
+    <xsl:param name="field"/>
+    <xsl:variable name="source" select="
+      if ($field = 'idseq') then $g/URNO
+      else if ($field = 'callsign') then $g/CSGN
+      else if ($field = 'flightnumber') then $g/FLNO
+      else $g/STDT"/>
+    <xsl:choose>
+      <xsl:when test="$field = ('sibt', 'sobt')">
+        <xsl:call-template name="dateField">
+          <xsl:with-param name="name" select="concat($prefix, '_', $field)"/>
+          <xsl:with-param name="v" select="$source"/>
+        </xsl:call-template>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="strField">
+          <xsl:with-param name="name" select="concat($prefix, '_', $field)"/>
+          <xsl:with-param name="v" select="$source"/>
+        </xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="aircraftIcao">
+    <xsl:param name="prefix"/><xsl:param name="code"/>
+    <xsl:if test="$code">
+      <xsl:element name="{concat($prefix, '_ract_aircrafttype')}">
+        <xsl:value-of select="$code"/>
+        <ref_aircrafttype><ract_icaotype><xsl:value-of select="$code"/></ract_icaotype></ref_aircrafttype>
+      </xsl:element>
+    </xsl:if>
+  </xsl:template>
   <xsl:template name="flightDeparture">
     <xsl:param name="g"/><xsl:param name="f"/>
     <pl_departure>
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pd'"/><xsl:with-param name="field" select="'idseq'"/></xsl:call-template>
+      <xsl:if test="$f/ACT3">
+        <pd_ract_aircrafttype><xsl:value-of select="$f/ACT3"/><ref_aircrafttype><ract_iatatype><xsl:value-of select="$f/ACT3"/></ract_iatatype></ref_aircrafttype></pd_ract_aircrafttype>
+      </xsl:if>
+      <xsl:call-template name="aircraftIcao"><xsl:with-param name="prefix" select="'pd'"/><xsl:with-param name="code" select="$f/ACT5"/></xsl:call-template>
+      <xsl:if test="$f/DES3">
+        <pd_rap_refdestinationairport><xsl:value-of select="$f/DES3"/><ref_airport><rap_iata3lc><xsl:value-of select="$f/DES3"/></rap_iata3lc></ref_airport></pd_rap_refdestinationairport>
+      </xsl:if>
+      <xsl:if test="$f/REGN">
+        <pd_registration><xsl:value-of select="$f/REGN"/></pd_registration>
+      </xsl:if>
+      <xsl:if test="$f/FTYP">
+        <pd_rfst_flightstatus><xsl:value-of select="$f/FTYP"/></pd_rfst_flightstatus>
+      </xsl:if>
+      <xsl:if test="$f/TTYP">
+        <pd_rnc_naturecode><xsl:value-of select="$f/TTYP"/></pd_rnc_naturecode>
+      </xsl:if>
+      <xsl:if test="$f/STYP">
+        <pd_rstc_servicetypecode><xsl:value-of select="$f/STYP"/></pd_rstc_servicetypecode>
+      </xsl:if>
+      <xsl:if test="$f/JFNO">
+        <pd_codeshareflightnumbers><xsl:value-of select="$f/JFNO"/></pd_codeshareflightnumbers>
+      </xsl:if>
       <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_acgt'"/><xsl:with-param name="v" select="$f/ACGT"/></xsl:call-template>
       <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_aegt'"/><xsl:with-param name="v" select="$f/AEGT"/></xsl:call-template>
       <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_asat'"/><xsl:with-param name="v" select="$f/ASAT"/></xsl:call-template>
@@ -113,15 +219,14 @@
       <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_asrt'"/><xsl:with-param name="v" select="$f/ASRT"/></xsl:call-template>
       <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_atot'"/><xsl:with-param name="v" select="$f/AIRB"/></xsl:call-template>
       <!-- pd_callsign: emit เฉพาะเมื่อ generic มี CSGN (JAXB: CSGN=null → ตกจาก nonNullFields) -->
-      <xsl:if test="$g/CSGN">
-        <pd_callsign><xsl:value-of select="$g/CSGN"/></pd_callsign>
-      </xsl:if>
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pd'"/><xsl:with-param name="field" select="'callsign'"/></xsl:call-template>
       <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_ctot'"/><xsl:with-param name="v" select="$f/CTOT"/></xsl:call-template>
-      <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_doorclosetime'"/><xsl:with-param name="v" select="$f/ARDT"/></xsl:call-template>
+      <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_ardt'"/><xsl:with-param name="v" select="$f/ARDT"/></xsl:call-template>
+      <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_aobt'"/><xsl:with-param name="v" select="$f/OFBL"/></xsl:call-template>
       <xsl:call-template name="strField"><xsl:with-param name="name" select="'pd_flightrule'"/><xsl:with-param name="v" select="$f/IFRD"/></xsl:call-template>
       <xsl:call-template name="strField"><xsl:with-param name="name" select="'pd_rrwy_runway'"/><xsl:with-param name="v" select="$f/RWYD"/></xsl:call-template>
       <!-- pd_sobt: emit เฉพาะเมื่อมี STDT (=stod) หรือ AIRB (=currentDate) — JAXB: ไม่มีทั้งคู่ → ไม่ emit -->
-      <xsl:if test="$g/STDT or $f/AIRB">
+      <!-- <xsl:if test="$g/STDT or $f/AIRB">
         <pd_sobt>
           <xsl:choose>
             <xsl:when test="$f/AIRB">
@@ -132,11 +237,31 @@
             </xsl:otherwise>
           </xsl:choose>
         </pd_sobt>
-      </xsl:if>
+      </xsl:if> -->
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pd'"/><xsl:with-param name="field" select="'sobt'"/></xsl:call-template>
       <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_tobt'"/><xsl:with-param name="v" select="$f/TOBT"/></xsl:call-template>
       <!-- tsat: emit เฉพาะเมื่อไม่ว่าง (ตรงกับ guard ใน Java) -->
       <xsl:if test="$f/TSAT and normalize-space($f/TSAT) != ''">
         <pd_tsat><xsl:call-template name="fmtDate"><xsl:with-param name="v" select="$f/TSAT"/></xsl:call-template></pd_tsat>
+      </xsl:if>
+      <xsl:if test="normalize-space($f/FCAL) != ''">
+        <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_secondcall'"/><xsl:with-param name="v" select="$f/FCAL"/></xsl:call-template>
+      </xsl:if>
+      <xsl:if test="$f/*[name() = ('GD1X','GD2X','GD1Y','GD2Y')][normalize-space(.) != '']">
+        <pl_departuregate_list>
+          <xsl:for-each select="1 to 2">
+            <xsl:variable name="slot" select="."/>
+            <xsl:variable name="begin" select="$f/*[name() = concat('GD',$slot,'X')][normalize-space(.) != '']"/>
+            <xsl:variable name="end" select="$f/*[name() = concat('GD',$slot,'Y')][normalize-space(.) != '']"/>
+            <xsl:if test="$begin or $end">
+              <pl_departuregate>
+                <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pdg_begingateactual'"/><xsl:with-param name="v" select="$begin"/></xsl:call-template>
+                <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pdg_endactual'"/><xsl:with-param name="v" select="$end"/></xsl:call-template>
+                <pdg_rgt_gate><xsl:value-of select="$f/*[name() = concat('GTD',$slot)]"/></pdg_rgt_gate>
+              </pl_departuregate>
+            </xsl:if>
+          </xsl:for-each>
+        </pl_departuregate_list>
       </xsl:if>
     </pl_departure>
   </xsl:template>
@@ -144,16 +269,47 @@
   <xsl:template name="flightArrival">
     <xsl:param name="g"/><xsl:param name="f"/>
     <pl_arrival>
-      <!-- pa_aldt: land → aldt ; และ land ทำให้ sibt = currentDate -->
-      <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pa_aldt'"/><xsl:with-param name="v" select="$f/LAND"/></xsl:call-template>
-      <xsl:if test="$g/CSGN">
-        <pa_callsign><xsl:value-of select="$g/CSGN"/></pa_callsign>
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pa'"/><xsl:with-param name="field" select="'idseq'"/></xsl:call-template>
+      <xsl:if test="$f/ACT3">
+        <pa_ract_aircrafttype><xsl:value-of select="$f/ACT3"/><ref_aircrafttype><ract_iatatype><xsl:value-of select="$f/ACT3"/></ract_iatatype></ref_aircrafttype></pa_ract_aircrafttype>
       </xsl:if>
-      <xsl:call-template name="strField"><xsl:with-param name="name" select="'pa_flightrule'"/><xsl:with-param name="v" select="$f/IFRA"/></xsl:call-template>
-      <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pa_fnlt'"/><xsl:with-param name="v" select="$f/TMOA"/></xsl:call-template>
+      <xsl:call-template name="aircraftIcao"><xsl:with-param name="prefix" select="'pa'"/><xsl:with-param name="code" select="$f/ACT5"/></xsl:call-template>
+      <xsl:if test="$f/ORG3">
+        <pa_rap_refpreviousairport><xsl:value-of select="$f/ORG3"/><ref_airport><rap_iata3lc><xsl:value-of select="$f/ORG3"/></rap_iata3lc></ref_airport></pa_rap_refpreviousairport>
+      </xsl:if>
+      <xsl:if test="$f/REGN">
+        <pa_registration><xsl:value-of select="$f/REGN"/></pa_registration>
+      </xsl:if>
+      <xsl:if test="$f/FTYP">
+        <pa_rfst_flightstatus><xsl:value-of select="$f/FTYP"/></pa_rfst_flightstatus>
+      </xsl:if>
+      <xsl:if test="$f/TTYP">
+        <pa_rnc_naturecode><xsl:value-of select="$f/TTYP"/></pa_rnc_naturecode>
+      </xsl:if>
+      <xsl:if test="$f/STYP">
+        <pa_rstc_servicetypecode><xsl:value-of select="$f/STYP"/></pa_rstc_servicetypecode>
+      </xsl:if>
+      <xsl:if test="$f/JFNO">
+        <pa_codeshareflightnumbers><xsl:value-of select="$f/JFNO"/></pa_codeshareflightnumbers>
+      </xsl:if>
+      <!-- pa_aldt: land → aldt ; และ land ทำให้ sibt = currentDate -->
+      <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pa_aibt'"/><xsl:with-param name="v" select="$f/ONBL"/></xsl:call-template>
+      <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pa_aldt'"/><xsl:with-param name="v" select="$f/LAND"/></xsl:call-template>
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pa'"/><xsl:with-param name="field" select="'callsign'"/></xsl:call-template>
+      <xsl:if test="$f/IFRA">
+        <pl_atcarrival_list>
+          <pl_atcarrival>
+            <xsl:call-template name="strField">
+              <xsl:with-param name="name" select="'paa_flightrule'"/>
+              <xsl:with-param name="v" select="$f/IFRA"/>
+            </xsl:call-template>
+          </pl_atcarrival>
+        </pl_atcarrival_list>
+      </xsl:if>
+      <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pa_firt'"/><xsl:with-param name="v" select="$f/TMOA"/></xsl:call-template>
       <xsl:call-template name="strField"><xsl:with-param name="name" select="'pa_rrwy_runway'"/><xsl:with-param name="v" select="$f/RWYA"/></xsl:call-template>
       <!-- pa_sibt: emit เฉพาะเมื่อมี STDT (=stoa) หรือ LAND (=currentDate) -->
-      <xsl:if test="$g/STDT or $f/LAND">
+      <!-- <xsl:if test="$g/STDT or $f/LAND">
         <pa_sibt>
           <xsl:choose>
             <xsl:when test="$f/LAND">
@@ -164,8 +320,26 @@
             </xsl:otherwise>
           </xsl:choose>
         </pa_sibt>
-      </xsl:if>
+      </xsl:if> -->
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pa'"/><xsl:with-param name="field" select="'sibt'"/></xsl:call-template>
       <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pa_tldt'"/><xsl:with-param name="v" select="$f/TLDT"/></xsl:call-template>
+      <!-- First/last bag mapping is shared by every INFOBJ_FLIGHT producer. -->
+      <xsl:if test="$f/*[local-name() = ('BAS1', 'BAS2', 'BAE1', 'BAE2')][normalize-space(.) != '']">
+        <pl_baggagebelt_list>
+          <xsl:for-each select="1 to 2">
+            <xsl:variable name="slot" select="."/>
+            <xsl:variable name="first" select="$f/*[local-name() = concat('BAS', $slot)][normalize-space(.) != '']"/>
+            <xsl:variable name="last" select="$f/*[local-name() = concat('BAE', $slot)][normalize-space(.) != '']"/>
+            <xsl:if test="$first or $last">
+              <pl_baggagebelt>
+                <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pbb_firstbag'"/><xsl:with-param name="v" select="$first"/></xsl:call-template>
+                <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pbb_lastbag'"/><xsl:with-param name="v" select="$last"/></xsl:call-template>
+                <pbb_rbb_baggagebelt><xsl:value-of select="$f/*[local-name() = concat('BLT', $slot)]"/></pbb_rbb_baggagebelt>
+              </pl_baggagebelt>
+            </xsl:if>
+          </xsl:for-each>
+        </pl_baggagebelt_list>
+      </xsl:if>
     </pl_arrival>
   </xsl:template>
 
@@ -175,26 +349,22 @@
   <xsl:template name="vdgsDeparture">
     <xsl:param name="g"/><xsl:param name="v"/>
     <pl_departure>
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pd'"/><xsl:with-param name="field" select="'idseq'"/></xsl:call-template>
       <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pd_aobt'"/><xsl:with-param name="v" select="$v/OFBL"/></xsl:call-template>
-      <pd_flightnumber><xsl:value-of select="$g/FLNO"/></pd_flightnumber>
-      <xsl:call-template name="strField"><xsl:with-param name="name" select="'pd_rsta_stand'"/><xsl:with-param name="v" select="$v/PSTD"/></xsl:call-template>
-      <pd_sobt><xsl:call-template name="fmtDate"><xsl:with-param name="v" select="$g/STDT"/></xsl:call-template></pd_sobt>
-      <xsl:if test="$v/ACT5">
-        <pd_ract_aircrafttype><xsl:value-of select="$v/ACT5"/><ref_aircrafttype><ract_icaotype><xsl:value-of select="$v/ACT5"/></ract_icaotype></ref_aircrafttype></pd_ract_aircrafttype>
-      </xsl:if>
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pd'"/><xsl:with-param name="field" select="'flightnumber'"/></xsl:call-template>
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pd'"/><xsl:with-param name="field" select="'sobt'"/></xsl:call-template>
+      <xsl:call-template name="aircraftIcao"><xsl:with-param name="prefix" select="'pd'"/><xsl:with-param name="code" select="$v/ACT5"/></xsl:call-template>
     </pl_departure>
   </xsl:template>
 
   <xsl:template name="vdgsArrival">
     <xsl:param name="g"/><xsl:param name="v"/>
     <pl_arrival>
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pa'"/><xsl:with-param name="field" select="'idseq'"/></xsl:call-template>
       <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pa_aibt'"/><xsl:with-param name="v" select="$v/ONBL"/></xsl:call-template>
-      <pa_flightnumber><xsl:value-of select="$g/FLNO"/></pa_flightnumber>
-      <xsl:call-template name="strField"><xsl:with-param name="name" select="'pa_rsta_stand'"/><xsl:with-param name="v" select="$v/PSTA"/></xsl:call-template>
-      <pa_sibt><xsl:call-template name="fmtDate"><xsl:with-param name="v" select="$g/STDT"/></xsl:call-template></pa_sibt>
-      <xsl:if test="$v/ACT5">
-        <pa_ract_aircrafttype><xsl:value-of select="$v/ACT5"/><ref_aircrafttype><ract_icaotype><xsl:value-of select="$v/ACT5"/></ract_icaotype></ref_aircrafttype></pa_ract_aircrafttype>
-      </xsl:if>
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pa'"/><xsl:with-param name="field" select="'flightnumber'"/></xsl:call-template>
+      <xsl:call-template name="flightIdentity"><xsl:with-param name="g" select="$g"/><xsl:with-param name="prefix" select="'pa'"/><xsl:with-param name="field" select="'sibt'"/></xsl:call-template>
+      <xsl:call-template name="aircraftIcao"><xsl:with-param name="prefix" select="'pa'"/><xsl:with-param name="code" select="$v/ACT5"/></xsl:call-template>
     </pl_arrival>
   </xsl:template>
 
@@ -240,11 +410,28 @@
                   <pt_pa_arrival><xsl:call-template name="flightArrival"><xsl:with-param name="g" select="$g"/><xsl:with-param name="f" select="$obj/INFOBJ_FLIGHT"/></xsl:call-template></pt_pa_arrival>
                 </xsl:otherwise>
               </xsl:choose>
+              <!-- กรณีมี VIAL <pt_routingiata3lc> -->
+              <xsl:if test="$obj/INFOBJ_FLIGHT/VIAL and normalize-space($obj/INFOBJ_FLIGHT/VIAL) != ''">
+                <xsl:call-template name="buildRouting">
+                  <xsl:with-param name="hopo" select="$g/HOPO"/>
+                  <xsl:with-param name="vial" select="$obj/INFOBJ_FLIGHT/VIAL"/>
+                  <xsl:with-param name="isDeparture" select="$adid = 'D'"/>
+                </xsl:call-template>
+              </xsl:if>
             </pl_turn>
           </xsl:when>
+
           <!-- ── INFOBJ_VDGS → pl_turn (setVdgs) ── -->
           <xsl:when test="$obj/INFOBJ_VDGS">
             <pl_turn>
+              <xsl:variable name="stand" select="if ($adid = 'D') then $obj/INFOBJ_VDGS/VDGSDEP/PSTD else $obj/INFOBJ_VDGS/VDGSARR/PSTA"/>
+              <xsl:if test="$stand and normalize-space($stand) != ''">
+                <pl_stand_list>
+                  <pl_stand>
+                    <pst_rsta_stand><xsl:value-of select="normalize-space($stand)"/></pst_rsta_stand>
+                  </pl_stand>
+                </pl_stand_list>
+              </xsl:if>
               <xsl:choose>
                 <xsl:when test="$adid = 'D'">
                   <pt_pd_departure><xsl:call-template name="vdgsDeparture"><xsl:with-param name="g" select="$g"/><xsl:with-param name="v" select="$obj/INFOBJ_VDGS/VDGSDEP"/></xsl:call-template></pt_pd_departure>

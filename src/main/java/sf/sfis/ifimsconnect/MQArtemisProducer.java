@@ -19,6 +19,11 @@ public class MQArtemisProducer {
         this.jmsTemplate = jmsTemplate;
     }
 
+    public void sendJsonMessage(String queue, String message) {
+        jmsTemplate.convertAndSend(queue, message);
+        log.info("Sent JSON to ActiveMQ [{}], characters={}", queue, message.length());
+    }
+
     public void sendMessage(String queue, String hopo, String message) {
         log.info("Send XML to ActiveMQ [{}]", queue);
         MDC.put("sendKey", hopo + "/send-" + queue);
@@ -27,7 +32,19 @@ public class MQArtemisProducer {
         } finally {
             MDC.remove("sendKey"); // กัน MDC ค้างใน thread (listener container ใช้ thread ซ้ำ)
         }
-        jmsTemplate.convertAndSend(queue, message);
+        try {
+            jmsTemplate.convertAndSend(queue, message);
+            if (MDC.get("esbRequestTraceId") != null) {
+                sf.sfis.ifimsconnect.utility.EsbRequestLog.write(
+                        "activemq_send", "success", hopo, queue, message, null);
+            }
+        } catch (RuntimeException e) {
+            if (MDC.get("esbRequestTraceId") != null) {
+                sf.sfis.ifimsconnect.utility.EsbRequestLog.write(
+                        "activemq_send", "failure", hopo, queue, message, e);
+            }
+            throw e;
+        }
         // System.out.println("✅ ส่งข้อความ: " + message);
     }
 }

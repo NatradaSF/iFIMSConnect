@@ -241,12 +241,37 @@ public class TranformFidsAfttab {
 			}
 		}
 
-		// 3. Derived time fields (EIBT/ETAI/ETOA/LAND/AIRB/AXIT/AXOT/ONBL/OFBL/REMP)
+		// 3. Derived0 time fields (EIBT/ETAI/ETOA/LAND/AIRB/AXIT/AXOT/ONBL/OFBL/REMP)
 		// applyDerivedTimes(f); ทำใน XSL
 
 		// 4. VIA from routing
 		// applyVial(f, xpath, doc, flightElement, hopo, isArrival, actionType);
 		applyVial(f, hopo, isArrival, actionType);
+		if (f.getLstStand() != null) {
+			for (FidsAfttab.Stand item : f.getLstStand()) {
+				if (f.getAdid().equalsIgnoreCase(item.getAdid())) {
+					f.setFtyp(item.getFtyp());
+					f.setPositionAction(item.getAction());
+					f.setPsta(item.getPsta());
+					f.setPstd(item.getPstd());
+					f.setPabs(item.getPabs());
+					f.setPaes(item.getPaes());
+					f.setPaba(item.getPaba());
+					f.setPaea(item.getPaea());
+					f.setPdbs(item.getPdbs());
+					f.setPdes(item.getPdes());
+					f.setPdba(item.getPdba());
+					f.setPdea(item.getPdea());
+					if("T".equalsIgnoreCase(f.getFtyp())){
+						f.setToid(item.getToid());
+						f.setSibt(item.getSchs());
+						f.setSobt(item.getSche());
+						f.setAibt("D".equalsIgnoreCase(f.getAdid())?item.getPdba():item.getActs());
+						f.setAobt("D".equalsIgnoreCase(f.getAdid())?item.getPdea():item.getActe());
+					}
+				}
+			}
+		}
 		applyFtyp(f);
 		applyFlightNumber(f);
 		// applyTrkn(f); ทำใน XSL

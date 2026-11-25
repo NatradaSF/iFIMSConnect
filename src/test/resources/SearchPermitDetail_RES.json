@@ -1,0 +1,224 @@
+{
+    "header": {
+        "userID": "XXXXX001",
+        "dateTime": "2021-04-19 15:30:25.000",
+        "refID": "001"
+    },
+    "resDateTime": "2021-09-13 04:33:17.587",
+    "pmtDet": {
+        "sch": {
+            "pmtNo": "ATD 10178/08/2021",
+            "reqDate": "2021-08-30",
+            "apvDate": "2021-08-30",
+            "reqType": "New",
+            "purposeOfFlt": "Pax-Cargo",
+            "operName": "BTS AIRLINES",
+            "operICAO": "BTS",
+            "operIATA": "BTS",
+            "season": "Summer 2021",
+            "fltLst": [
+                {
+                    "fltID": "13780",
+                    "operDateFr": "2021-08-02",
+                    "operDateTo": "2021-08-31",
+                    "dop": "1,2,3,4,5",
+                    "carrierICAO": "BTS",
+                    "carrierIATA": "BTS",
+                    "fltNo": "30081",
+                    "acftICAO": "A321|A321|A321",
+                    "acftIATA": "[-]|[-]|[-]",
+                    "regNo": "HL-51112|HL-51115|HL-51121",
+                    "maxSeat": "185",
+                    "mtow": "83100",
+                    "rteICAO": "WSSS-VTBS",
+                    "rteBreak": [
+                        {
+                            "etdUTC": "06:00",
+                            "etdNextday": "0",
+                            "depICAO": "WSSS",
+                            "depIATA": "SIN",
+                            "etaUTC": "08:00",
+                            "etaNextday": "0",
+                            "arrICAO": "VTBS",
+                            "arrIATA": "BKK"
+                        }
+                    ],
+                    "refAction": "A"
+                },
+                {
+                    "fltID": "13781",
+                    "operDateFr": "2021-08-02",
+                    "operDateTo": "2021-08-31",
+                    "dop": "1,2,3,4,5",
+                    "carrierICAO": "BTS",
+                    "carrierIATA": "BTS",
+                    "fltNo": "30082",
+                    "acftICAO": "A321|A321|A321",
+                    "acftIATA": "[-]|[-]|[-]",
+                    "regNo": "HL-51112|HL-51115|HL-51121",
+                    "maxSeat": "185",
+                    "mtow": "83100",
+                    "rteICAO": "VTBS-WSSS",
+                    "rteBreak": [
+                        {
+                            "etdUTC": "09:00",
+                            "etdNextday": "0",
+                            "depICAO": "VTBS",
+                            "depIATA": "BKK",
+                            "etaUTC": "11:00",
+                            "etaNextday": "0",
+                            "arrICAO": "WSSS",
+                            "arrIATA": "SIN"
+                        }
+                    ],
+                    "refAction": "A"
+                },
+                {
+                    "fltID": "13782",
+                    "operDateFr": "2021-08-02",
+                    "operDateTo": "2021-08-31",
+                    "dop": "1,2,3,4,5",
+                    "carrierICAO": "BTS",
+                    "carrierIATA": "BTS",
+                    "fltNo": "30083",
+                    "acftICAO": "A321|A321|A321",
+                    "acftIATA": "[-]|[-]|[-]",
+                    "regNo": "HL-51112|HL-51115|HL-51121",
+                    "maxSeat": "185",
+                    "mtow": "83100",
+                    "rteICAO": "WSSS-VTBS",
+                    "rteBreak": [
+                        {
+                            "etdUTC": "08:00",
+                            "etdNextday": "0",
+                            "depICAO": "WSSS",
+                            "depIATA": "SIN",
+                            "etaUTC": "10:00",
+                            "etaNextday": "0",
+                            "arrICAO": "VTBS",
+                            "arrIATA": "BKK"
+                        }
+                    ],
+                    "refAction": "A"
+                },
+                {
+                    "fltID": "13783",
+                    "operDateFr": "2021-08-02",
+                    "operDateTo": "2021-08-31",
+                    "dop": "1,2,3,4,5",
+                    "carrierICAO": "BTS",
+                    "carrierIATA": "BTS",
+                    "fltNo": "30084",
+                    "acftICAO": "A321|A321|A321",
+                    "acftIATA": "[-]|[-]|[-]",
+                    "regNo": "HL-51112|HL-51115|HL-51121",
+                    "maxSeat": "185",
+                    "mtow": "83100",
+                    "rteICAO": "VTBS-WSSS",
+                    "rteBreak": [
+                        {
+                            "etdUTC": "11:00",
+                            "etdNextday": "0",
+                            "depICAO": "VTBS",
+                            "depIATA": "BKK",
+                            "etaUTC": "13:00",
+                            "etaNextday": "0",
+                            "arrICAO": "WSSS",
+                            "arrIATA": "SIN"
+                        }
+                    ],
+                    "refAction": "A"
+                }
+            ],
+            "conditionLst": [
+                {
+                    "condition": "TEST"
+                },
+                {
+                    "condition": "TEST"
+                },
+                {
+                    "condition": "TEST"
+                },
+                {
+                    "condition": "TEST"
+                },
+                {
+                    "condition": "TEST"
+                },
+                {
+                    "condition": "TEST"
+                }
+            ],
+            "noteLst": [
+                {
+                    "note": "Lettering of Airline and having been registered in The Country."
+                },
+                {
+                    "note": "PMSN in principle is granted to EVA Airways To OPR the said FLT with any type of AFCT Bearing Airline’s logo and lettering of EVA Airway and having been registered in Taiwan."
+                },
+                {
+                    "note": "2.\tThe permission is valid for 24 hrs. delay that new timing must be approved by slot."
+                },
+                {
+                    "note": "Test1"
+                },
+                {
+                    "note": "Test Note."
+                },
+                {
+                    "note": "Test Note."
+                },
+                {
+                    "note": "testAddNote"
+                },
+                {
+                    "note": "testAddNote05"
+                },
+                {
+                    "note": "testAddNote07"
+                },
+                {
+                    "note": "testAddNote06"
+                },
+                {
+                    "note": "testAddNote10"
+                },
+                {
+                    "note": "testAddNote04"
+                },
+                {
+                    "note": "testAddNote09"
+                },
+                {
+                    "note": "testAddNote03"
+                },
+                {
+                    "note": "testAddNote02"
+                },
+                {
+                    "note": "testAddNote01"
+                },
+                {
+                    "note": "testNote01"
+                },
+                {
+                    "note": "testAddNote11"
+                },
+                {
+                    "note": "testAddNote08"
+                }
+            ],
+            "billAddr": "42 Teheran-ro 108-gil, Daechi-dong, Gangnam-gu, Seoul, South Korea",
+            "grdHandlingLst": [
+                {
+                    "port": "[]"
+                }
+            ]
+        }
+    },
+    "msg": {
+        "msgCode": "1001",
+        "msgDesc": "Successful Searching"
+    }
+}

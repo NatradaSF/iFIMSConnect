@@ -57,6 +57,7 @@ import sf.sfis.ifimsconnect.esb.realtimeoutbound.MSG.MSGSTREAMOUT.INFOBJGENERIC;
 import sf.sfis.ifimsconnect.esb.realtimeoutbound.MSG.MSGSTREAMOUT.INFOBJVDGS;
 import sf.sfis.ifimsconnect.esb.realtimeoutbound.TIMEID;
 import sf.sfis.ifimsconnect.model.FidsAfttab;
+import sf.sfis.ifimsconnect.model.FidsAfttab.Stand;
 import sf.sfis.ifimsconnect.model.FidsCcatab;
 import sf.sfis.ifimsconnect.utility.DateTimeFormatHelper;
 import sf.sfis.ifimsconnect.utility.FieldInspector;
@@ -103,6 +104,21 @@ public class ESBResponseService {
 	}
 
 	public void convertXMLtoObject(String xml) {
+		String previousTrace = MDC.get("esbResponseTraceId");
+		String previousAirport = MDC.get("esbResponseAirport");
+		MDC.put("esbResponseTraceId", java.util.UUID.randomUUID().toString());
+		MDC.remove("esbResponseAirport");
+		try {
+			processTracedResponse(xml);
+		} finally {
+			if (previousTrace == null) MDC.remove("esbResponseTraceId");
+			else MDC.put("esbResponseTraceId", previousTrace);
+			if (previousAirport == null) MDC.remove("esbResponseAirport");
+			else MDC.put("esbResponseAirport", previousAirport);
+		}
+	}
+
+	private void processTracedResponse(String xml) {
 		try {
 			log.info("ESBResponseService...");
 			JAXBContext jaxbContext = ENVELOPE_CTX;
@@ -112,6 +128,8 @@ public class ESBResponseService {
 			String type = envelope.getHeader().getControl().getMessageType();
 			String timestamp = dateTimeFormatHelper.convertLocalToUTC(envelope.getHeader().getControl().getTimestamp());
 			String hopo = envelope.getHeader().getControl().getStation();
+			if (hopo != null && !hopo.isBlank()) MDC.put("esbResponseAirport", hopo.trim());
+			sf.sfis.ifimsconnect.utility.EsbResponseLog.write("aos_send", "success", hopo, null, xml, null);
 			String originator = envelope.getHeader().getControl().getOriginator();
 
 			log.info("Message Type: " + type);
@@ -177,6 +195,9 @@ public class ESBResponseService {
 					sendBelt(timestamp, arrivalAfttab);
 					// Send acposition to Outbound UFIS_ACPOSITION_OUT
 					sendAcposition(timestamp, arrivalAfttab);
+					// Send towing to Outbound UFIS_OTHERS_OUT
+					sendTowing(timestamp, arrivalAfttab);
+					
 				}
 
 				// Departure
@@ -200,6 +221,8 @@ public class ESBResponseService {
 					// sendBelt(timestamp, departureAfttab); Departure ไม่มี Belt
 					// Send acposition to Outbound UFIS_ACPOSITION_OUT
 					sendAcposition(timestamp, departureAfttab);
+					// Send towing to Outbound UFIS_OTHERS_OUT
+					sendTowing(timestamp, departureAfttab);
 				}
 
 				// Save data to Redis.
@@ -230,9 +253,11 @@ public class ESBResponseService {
 			}
 		} catch (JAXBException e) {
 			log.error("convertXMLtoObject: ", e);
+			sf.sfis.ifimsconnect.utility.EsbResponseLog.write("aos_processing", "failure", null, null, xml, e);
 			// e.printStackTrace();
 		} catch (Exception e) {
 			log.error("convertXMLtoObject: ", e);
+			sf.sfis.ifimsconnect.utility.EsbResponseLog.write("aos_processing", "failure", null, null, xml, e);
 			e.printStackTrace();
 		}
 	}
@@ -642,10 +667,8 @@ public class ESBResponseService {
 		StringWriter writer = new StringWriter();
 		MSG esb = new MSG();
 		MSG.MSGSTREAMOUT msgstreamout = new MSGSTREAMOUT();
-
 		MSG.MSGSTREAMOUT.INFOBJGENERIC generic = buildOutboundGeneric("UFISPOSUD", updateTime, fidsAfttab,
-				"delete".equalsIgnoreCase(fidsAfttab.getPositionAction()) ? "update" : fidsAfttab.getPositionAction());
-
+		"delete".equalsIgnoreCase(fidsAfttab.getPositionAction()) ? "update" : fidsAfttab.getPositionAction());
 		// --- INFOBJ_ACPOSITION: เลือก arr/dep ตาม ADID
 		MSG.MSGSTREAMOUT.INFOBJACPOSITION pos = new INFOBJACPOSITION();
 		if (generic.getADID() == ADID.A) {
@@ -704,7 +727,7 @@ public class ESBResponseService {
 	 * ส่ง acposition เข้าคิว UFIS_ACPOSITION_OUT_{HOPO}
 	 */
 	public void sendAcposition(String updateTime, FidsAfttab fidsAfttab) {
-		if (fidsAfttab != null && fidsAfttab.getPositionAction() != null) {
+		if (fidsAfttab != null && fidsAfttab.getPositionAction() != null && !"T".equalsIgnoreCase(fidsAfttab.getFtyp())) {
 			String xmlEsb = convertAcpositiontoEsb(updateTime, fidsAfttab);
 			if (xmlEsb != null) {
 				sendToOutboundQueue("UFIS_ACPOSITION_OUT", fidsAfttab.getHopo(), xmlEsb);
@@ -790,27 +813,42 @@ public class ESBResponseService {
 		MSG.MSGSTREAMOUT msgstreamout = new MSGSTREAMOUT();
 
 		MSG.MSGSTREAMOUT.INFOBJGENERIC generic = buildOutboundGeneric("UFISTOWUD", updateTime, fidsAfttab,
-				fidsAfttab.getAction());
+				"delete".equalsIgnoreCase(fidsAfttab.getPositionAction()) ? "update" : fidsAfttab.getPositionAction());
 
-		// --- CONCAT/TOWINGS: ยังไม่มี source ใน FidsAfttab → ค่าว่าง "" (รอ backend
-		// map) ---
 		MSG.MSGSTREAMOUT.CONCAT concat = new CONCAT();
 		CONCAT.TOWINGS towings = new CONCAT.TOWINGS();
+		log.info(fidsAfttab.getToid());
 		towings.setTOID(fidsAfttab.getToid());
 		towings.setTWTP("T");
 		if (generic.getADID() == ADID.A) {
-			towings.setPSTA(formatEmpty(fidsAfttab.getPsta()));
-			towings.setONBL(formatEmpty(fidsAfttab.getPaba()));
-			towings.setOFBL(formatEmpty(fidsAfttab.getPaea()));
+			if ("delete".equalsIgnoreCase(fidsAfttab.getPositionAction())) {
+				towings.setPSTA(" ");
+			} else if (fidsAfttab.getPsta() != null && !fidsAfttab.getPsta().trim().equalsIgnoreCase("")) {
+				towings.setPSTA(formatEmpty(fidsAfttab.getPsta()));
+				/* towings.setONBL(formatEmpty(fidsAfttab.getAibt()));
+				towings.setOFBL(formatEmpty(fidsAfttab.getAobt())); */
+				towings.setSCHS(formatEmpty(fidsAfttab.getSibt()));
+				towings.setSCHE(formatEmpty(fidsAfttab.getSobt()));
+				towings.setACTS(formatEmpty(fidsAfttab.getAibt()));
+				towings.setACTE(formatEmpty(fidsAfttab.getAobt()));
+			}else{
+				return null;
+			}
 		}else{
-			towings.setPSTD(formatEmpty(fidsAfttab.getPstd()));
-			towings.setONBL(formatEmpty(fidsAfttab.getPdba()));
-			towings.setOFBL(formatEmpty(fidsAfttab.getPdea()));
+			if ("delete".equalsIgnoreCase(fidsAfttab.getPositionAction())) {
+				towings.setPSTD(" ");
+			} else if (fidsAfttab.getPstd() != null && !fidsAfttab.getPstd().trim().equalsIgnoreCase("")) {
+				towings.setPSTD(formatEmpty(fidsAfttab.getPstd()));
+				/* towings.setONBL(formatEmpty(fidsAfttab.getAibt()));
+				towings.setOFBL(formatEmpty(fidsAfttab.getAobt())); */
+				towings.setSCHS(formatEmpty(fidsAfttab.getSibt()));
+				towings.setSCHE(formatEmpty(fidsAfttab.getSobt()));
+				towings.setACTS(formatEmpty(fidsAfttab.getAibt()));
+				towings.setACTE(formatEmpty(fidsAfttab.getAobt()));
+			}else{
+				return null;
+			}
 		}
-		towings.setACTS("");
-		towings.setACTE("");
-		towings.setSCHE("");
-		towings.setSCHS("");
 		concat.setTOWINGS(towings);
 
 		msgstreamout.setINFOBJGENERIC(generic);
@@ -832,10 +870,12 @@ public class ESBResponseService {
 	 * backend map).
 	 * เรียกจากภายนอกได้ — ยังไม่ได้ผูกเข้า flow convertXMLtoObject อัตโนมัติ.
 	 */
-	public void sendEmptyTowing(String updateTime, FidsAfttab fidsAfttab) {
-		String xmlEsb = convertTowingtoEsb(updateTime, fidsAfttab);
-		if (xmlEsb != null) {
-			sendToOutboundQueue("UFIS_OTHERS_OUT", fidsAfttab.getHopo(), xmlEsb);
+	public void sendTowing(String updateTime, FidsAfttab fidsAfttab) {
+		if (fidsAfttab != null && fidsAfttab.getPositionAction() != null && "T".equalsIgnoreCase(fidsAfttab.getFtyp())) {
+			String xmlEsb = convertTowingtoEsb(updateTime, fidsAfttab);
+			if (xmlEsb != null) {
+				sendToOutboundQueue("UFIS_OTHERS_OUT", fidsAfttab.getHopo(), xmlEsb);
+			}
 		}
 	}
 
@@ -1100,6 +1140,8 @@ public class ESBResponseService {
 
 			// Send request and receive response
 			SOAPMessage soapResponse = soapConnection.call(soapRequest, url);
+			sf.sfis.ifimsconnect.utility.EsbResponseLog.write("esb_webservice_returned",
+					soapResponse.getSOAPBody().hasFault() ? "failure" : "success", null, null, xmlEsb, null);
 
 			// Print response
 			// System.out.println("Response SOAP Message:");
@@ -1108,12 +1150,15 @@ public class ESBResponseService {
 			soapConnection.close();
 		} catch (UnsupportedOperationException e) {
 			log.error("callWebserviceUpdate: ", e);
+			sf.sfis.ifimsconnect.utility.EsbResponseLog.write("esb_webservice_send", "failure", null, null, xmlEsb, e);
 			// e.printStackTrace();
 		} catch (SOAPException e) {
 			log.error("callWebserviceUpdate: ", e);
+			sf.sfis.ifimsconnect.utility.EsbResponseLog.write("esb_webservice_send", "failure", null, null, xmlEsb, e);
 			// e.printStackTrace();
 		} catch (Exception e) {
 			log.error("callWebserviceUpdate: ", e);
+			sf.sfis.ifimsconnect.utility.EsbResponseLog.write("esb_webservice_send", "failure", null, null, xmlEsb, e);
 			// e.printStackTrace();
 		}
 	}

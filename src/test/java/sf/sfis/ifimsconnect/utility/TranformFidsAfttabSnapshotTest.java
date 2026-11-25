@@ -158,7 +158,7 @@ class TranformFidsAfttabSnapshotTest {
 		assertThat(result.getRem1()).isEqualTo("");
 		
 		// 🔍 2. เช็กว่า FTYP คำนวณออกมาได้ Z ตาม Business Logic หรือไม่
-		assertThat(result.getFtyp()).isEqualTo("O");
+		assertThat(result.getFtyp()).isEqualTo("T");
 
 		if (result.getFieldsNotNull() != null) {
 			assertThat(result.getFieldsNotNull()).doesNotContain("remp");

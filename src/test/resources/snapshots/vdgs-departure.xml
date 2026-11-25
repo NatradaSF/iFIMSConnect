@@ -14,11 +14,16 @@
     </soap-env:Header>
     <soap-env:Body>
         <pl_turn>
+			<pl_stand_list>
+				<pl_stand>
+					<pst_rsta_stand>514</pst_rsta_stand>
+				</pl_stand>
+			</pl_stand_list>
             <pt_pd_departure>
                 <pl_departure>
+                    <pd_idseq>2009913881</pd_idseq>
                     <pd_aobt>2026-06-15T04:10:00Z</pd_aobt>
                     <pd_flightnumber>8M 338</pd_flightnumber>
-                    <pd_rsta_stand>514</pd_rsta_stand>
                     <pd_sobt>2026-06-15T04:30:00Z</pd_sobt>
                     <pd_ract_aircrafttype>B77L
                         <ref_aircrafttype>

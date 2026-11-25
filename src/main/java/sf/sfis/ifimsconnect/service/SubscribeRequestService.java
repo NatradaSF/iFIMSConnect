@@ -6,9 +6,6 @@ import java.time.format.DateTimeFormatter;
 
 import org.springframework.stereotype.Service;
 
-import jakarta.jws.WebMethod;
-import jakarta.jws.WebParam;
-import jakarta.jws.WebService;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
@@ -22,7 +19,6 @@ import sf.sfis.ifimsconnect.aodb.Header;
 import sf.sfis.ifimsconnect.aodb.Request;
 
 @Slf4j
-@WebService
 @Service
 @RequiredArgsConstructor
 public class SubscribeRequestService {
@@ -39,8 +35,7 @@ public class SubscribeRequestService {
 		}
 	}
 
-	@WebMethod
-	public void subscribe(@WebParam(name = "startTime") String starttime, @WebParam(name = "endTime") String endtime, @WebParam(name = "dataType") String dataType) {
+	public void subscribe(String starttime, String endtime, String dataType) {
 		try {
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 	        LocalDateTime today = LocalDateTime.now();
@@ -79,11 +74,11 @@ public class SubscribeRequestService {
 			
 		} catch (JAXBException e) {
         	log.error("subscribe: ", e);
+			throw new IllegalStateException("Could not build SUBSCRIBE XML", e);
 		}
 	}
 	
-	@WebMethod
-	public void requestDataset(@WebParam(name = "startTime") String starttime, @WebParam(name = "endTime") String endtime, @WebParam(name = "dataType") String dataType) {
+	public void requestDataset(String starttime, String endtime, String dataType) {
 		//log.info("Request Dataset...");
 		try {
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
@@ -121,6 +116,7 @@ public class SubscribeRequestService {
 			artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", "BKK", writer.toString());
 		} catch (JAXBException e) {
         	log.error("requestDataset: ", e);
+			throw new IllegalStateException("Could not build DATASET XML", e);
 //			e.printStackTrace();
 		}
 	}

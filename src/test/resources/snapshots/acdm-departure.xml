@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<soap-env:Envelope xmlns:aodb="urn:com.tsystems.ac.aodb" xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+    <soap-env:Header>
+        <aodb:control>
+            <aodb:message-version>1.4</aodb:message-version>
+            <aodb:message-type>UPDATE</aodb:message-type>
+            <aodb:confirm-type>NACK</aodb:confirm-type>
+            <aodb:originator>CDM</aodb:originator>
+            <aodb:timestamp>2026-05-12T07:00:16</aodb:timestamp>
+            <aodb:sender>IFIMS</aodb:sender>
+            <aodb:receiver>AOS</aodb:receiver>
+            <aodb:station>BKK</aodb:station>
+        </aodb:control>
+    </soap-env:Header>
+    <soap-env:Body>
+        <pl_turn>
+            <pt_pd_departure>
+                <pl_departure>
+                    <pd_idseq>2009913966</pd_idseq>
+                    <pd_aegt>2026-05-11T21:00:00Z</pd_aegt>
+                    <pd_callsign>CRK760</pd_callsign>
+                    <pd_ardt>2026-05-11T20:00:00Z</pd_ardt>
+                    <pd_aobt>2026-05-11T22:00:00Z</pd_aobt>
+                    <pd_sobt>2026-05-11T19:00:00Z</pd_sobt>
+                    <pd_tobt>2026-05-11T19:00:00Z</pd_tobt>
+                </pl_departure>
+            </pt_pd_departure>
+        </pl_turn>
+    </soap-env:Body>
+</soap-env:Envelope>

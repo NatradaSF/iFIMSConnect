@@ -2025,8 +2025,38 @@ public class FidsAfttab implements Serializable {
 	@Transient
 	private String positionAction;
 
+	
 	@Transient
 	private String toid;
+
+	@Transient
+	@JacksonXmlElementWrapper(localName = "lstStand")
+	@JacksonXmlProperty(localName = "stand")
+	private List<Stand> lstStand;
+
+	@Data
+	public static class Stand {
+        private String adid;
+        private String ftyp;
+        private String toid;
+		private String psta;
+		private String pstd;
+		private String pabs; // Plan Begin
+		private String paes; // Plan End
+		private String paba; // Actual Begin
+		private String paea; // Actual End
+		private String pdbs; // Plan Begin
+		private String pdes; // Plan End
+		private String pdba; // Actual Begin
+		private String pdea; // Actual End
+		// Towing / Schedule Time
+        private String schs;
+        private String sche;
+        private String acts;
+        private String acte;
+
+        private String action;
+    }
 	
 	/* public void setRemp(String remp) {
 		if(remp!=null) {

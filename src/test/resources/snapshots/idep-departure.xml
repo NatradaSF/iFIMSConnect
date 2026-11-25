@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<soap-env:Envelope xmlns:aodb="urn:com.tsystems.ac.aodb" xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+    <soap-env:Header>
+        <aodb:control>
+            <aodb:message-version>1.4</aodb:message-version>
+            <aodb:message-type>UPDATE</aodb:message-type>
+            <aodb:confirm-type>NACK</aodb:confirm-type>
+            <aodb:originator>IDEP</aodb:originator>
+            <aodb:timestamp>2026-05-12T07:02:42</aodb:timestamp>
+            <aodb:sender>IFIMS</aodb:sender>
+            <aodb:receiver>AOS</aodb:receiver>
+            <aodb:station>BKK</aodb:station>
+        </aodb:control>
+    </soap-env:Header>
+    <soap-env:Body>
+        <pl_turn>
+            <pt_pd_departure>
+                <pl_departure>
+                    <pd_idseq>2009913925</pd_idseq>
+                    <pd_callsign>THA644</pd_callsign>
+                    <pd_ctot>2026-05-11T17:26:00Z</pd_ctot>
+                    <pd_rrwy_runway>20L</pd_rrwy_runway>
+                    <pd_sobt>2026-05-11T17:05:00Z</pd_sobt>
+                    <pd_tsat>2026-05-11T17:07:00Z</pd_tsat>
+                </pl_departure>
+            </pt_pd_departure>
+        </pl_turn>
+    </soap-env:Body>
+</soap-env:Envelope>

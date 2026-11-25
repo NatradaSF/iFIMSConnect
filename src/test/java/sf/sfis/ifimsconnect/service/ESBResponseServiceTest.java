@@ -548,32 +548,140 @@ class ESBResponseServiceTest {
 		.doesNotContain("<PABS>").doesNotContain("<PAES>");
 	}
 
-	/* @Test
-	@DisplayName("convertTowingtoEsb fills INFOBJ_GENERIC, empty CONCAT/TOWINGS")
-	void buildsTowing() {
-		FidsAfttab f = new FidsAfttab();
-		f.setAction("update");
-		f.setHopo("BKK");
-		f.setAdid("A");
-		f.setUrno(new java.math.BigDecimal("2009910692"));
-		f.setFlno("QF 023");
-		f.setStoa("20260511094000");
-		f.setCsgn("QFA23");
-		f.setRtyp("S");
+	// ============================================================
+	// TOWING TEST CASES (ขาเข้า / ขาออก)
+	// ============================================================
+	@Test
+	@DisplayName("convertTowingtoEsb (Insert/Update Towing Arrival) - สร้าง XML โครงสร้าง TOWINGS ขาเข้าถูกต้อง")
+	void convertTowingtoEsb_Arrival() {
+		// 1. Arrange: กำหนดค่าหลุมจอด/การลากจูงขาเข้า (ADID = A)
+		FidsAfttab fidsAfttab = new FidsAfttab();
+		fidsAfttab.setAction("UPDATE");
+		fidsAfttab.setPositionAction("update");
+		fidsAfttab.setAdid("A");
+		fidsAfttab.setFlno("TG 601");
+		fidsAfttab.setCsgn("THA601");
+		fidsAfttab.setToid("1004382216");
+		fidsAfttab.setPsta("E6");
+		fidsAfttab.setPaba("20261103073500");
+		fidsAfttab.setPaea("20261103081000");
+		fidsAfttab.setSibt("20261103073500");
+		fidsAfttab.setSobt("20261103081000");
+		fidsAfttab.setAibt("20261103073500");
+		fidsAfttab.setAobt("20261103081200");
 
-		String xml = service.convertTowingtoEsb("20260511170019", f);
+		fidsAfttab.setFieldsNotNull(Arrays.asList("toid", "psta", "pabs", "paes", "acts", "positionAction"));
 
-		assertThat(xml).isNotNull();
-		assertThat(xml).contains("<MESSAGETYPE>UFISTOWUD</MESSAGETYPE>")
-				.contains("<MESSAGEORIGIN>AOS</MESSAGEORIGIN>")
-				.contains("<FLNO>QF 023</FLNO>")
-				.contains("<RTYP>S</RTYP>");
-		// payload อยู่ใต้ CONCAT/TOWINGS — field ว่าง
-		assertThat(xml).contains("<CONCAT>").contains("<TOWINGS>")
-				.contains("<TOID></TOID>").contains("<TWTP></TWTP>").contains("<SCHE></SCHE>").contains("<SCHS></SCHS>");
+		// 2. Act
+		String xmlResult = service.convertTowingtoEsb("2026-11-03T07:30:00Z", fidsAfttab);
+
+		// 3. Assert
+		assertThat(xmlResult).isNotNull();
+		assertThat(xmlResult).contains("<MESSAGETYPE>UFISTOWUD</MESSAGETYPE>");
+		assertThat(xmlResult).contains("<MESSAGEORIGIN>AOS</MESSAGEORIGIN>");
+		assertThat(xmlResult).contains("<ACTIONTYPE>U</ACTIONTYPE>");
+		assertThat(xmlResult).contains("<ADID>A</ADID>");
+		assertThat(xmlResult).contains("<FLNO>PG 2512</FLNO>"); // คืนค่าตาม mock parseFlightNumber
+		assertThat(xmlResult).contains("<CONCAT>").contains("<TOWINGS>");
+		assertThat(xmlResult).contains("<TOID>1004382216</TOID>");
+		assertThat(xmlResult).contains("<PSTA>E6</PSTA>");
+		assertThat(xmlResult).contains("<SCHS>20261103073500</SCHS>");
+		assertThat(xmlResult).contains("<SCHE>20261103081000</SCHE>");
+		assertThat(xmlResult).contains("<ACTS>20261103073500</ACTS>");
+		assertThat(xmlResult).contains("<ACTE>20261103081200</ACTE>");
 	}
 
 	@Test
+	@DisplayName("convertTowingtoEsb (Insert/Update Towing Departure) - สร้าง XML โครงสร้าง TOWINGS ขาออกถูกต้อง")
+	void convertTowingtoEsb_Departure() {
+		// 1. Arrange: กำหนดค่าหลุมจอด/การลากจูงขาออก (ADID = D)
+		FidsAfttab fidsAfttab = new FidsAfttab();
+		fidsAfttab.setAction("UPDATE");
+		fidsAfttab.setPositionAction("update");
+		fidsAfttab.setAdid("D");
+		fidsAfttab.setFlno("TG 602");
+		fidsAfttab.setCsgn("THA602");
+		fidsAfttab.setToid("1004382217");
+		fidsAfttab.setPstd("F1");
+		fidsAfttab.setPdba("20261103073500");
+		fidsAfttab.setPdea("20261103081000");
+		fidsAfttab.setSibt("20261103073500");
+		fidsAfttab.setSobt("20261103081000");
+		fidsAfttab.setAibt("20261103073500");
+		fidsAfttab.setAobt("20261103081200");
+
+		fidsAfttab.setFieldsNotNull(Arrays.asList("toid", "pstd", "pdbs", "pdes", "acts", "positionAction"));
+
+		// 2. Act
+		String xmlResult = service.convertTowingtoEsb("2026-11-03T07:35:00Z", fidsAfttab);
+
+		// 3. Assert
+		assertThat(xmlResult).isNotNull();
+		assertThat(xmlResult).contains("<MESSAGETYPE>UFISTOWUD</MESSAGETYPE>");
+		assertThat(xmlResult).contains("<ADID>D</ADID>");
+		assertThat(xmlResult).contains("<CONCAT>").contains("<TOWINGS>");
+		assertThat(xmlResult).contains("<TOID>1004382217</TOID>");
+		assertThat(xmlResult).contains("<PSTD>F1</PSTD>");
+		assertThat(xmlResult).contains("<SCHS>20261103073500</SCHS>");
+		assertThat(xmlResult).contains("<SCHE>20261103081000</SCHE>");
+		assertThat(xmlResult).contains("<ACTS>20261103073500</ACTS>");
+		assertThat(xmlResult).contains("<ACTE>20261103081200</ACTE>");
+	}
+
+	@Test
+	@DisplayName("convertTowingtoEsb (Delete Towing) - กรณีลบ Towing ต้องส่งคืน XML สำหรับลบ")
+	void convertTowingtoEsb_DeleteTowing() {
+		// 1. Arrange: positionAction = delete
+		FidsAfttab fidsAfttab = new FidsAfttab();
+		fidsAfttab.setAction("UPDATE");
+		fidsAfttab.setPositionAction("delete");
+		fidsAfttab.setAdid("A");
+		fidsAfttab.setFlno("TG 601");
+		fidsAfttab.setToid("1004382216");
+		fidsAfttab.setPsta(" ");
+		fidsAfttab.setPaba("20261103073500");
+		fidsAfttab.setPaea("20261103081000");
+		fidsAfttab.setSibt("20261103073500");
+		fidsAfttab.setSobt("20261103081000");
+		fidsAfttab.setAibt("20261103073500");
+		fidsAfttab.setAobt("20261103081200");
+
+		fidsAfttab.setFieldsNotNull(Arrays.asList("toid", "positionAction"));
+
+		// 2. Act
+		String xmlResult = service.convertTowingtoEsb("2026-11-03T07:30:00Z", fidsAfttab);
+
+		// 3. Assert
+		assertThat(xmlResult).isNotNull();
+		assertThat(xmlResult).contains("<ACTIONTYPE>U</ACTIONTYPE>");
+		assertThat(xmlResult).contains("<TOID>1004382216</TOID>");
+		assertThat(xmlResult).contains("<PSTA> </PSTA>");
+		assertThat(xmlResult).doesNotContain("<SCHS>")
+		.doesNotContain("<ACTS>").doesNotContain("<ACTE>")
+		.doesNotContain("<ONBL>").doesNotContain("<OFBL>");
+	}
+
+	@Test
+	@DisplayName("sendTowing should not call convertTowingtoEsb nor send queue when positionAction is null")
+	void sendTowing_WhenPositionActionIsNull_ShouldNotProcessOrSendQueue() {
+		// 1. Arrange: สร้าง Spy เพื่อเช็กเงื่อนไขการข้ามการทำงาน
+		ESBResponseService serviceSpy = org.mockito.Mockito.spy(service);
+
+		FidsAfttab fidsAfttab = new FidsAfttab();
+		fidsAfttab.setAction("UPDATE");
+		fidsAfttab.setPositionAction(null); // positionAction เป็น null (ไม่มีแอ็กชันลากจูง)
+		fidsAfttab.setAdid("A");
+		fidsAfttab.setFlno("TG 601");
+		fidsAfttab.setHopo("BKK");
+
+		// 2. Act
+		serviceSpy.sendTowing("2026-11-03T07:30:00Z", fidsAfttab);
+
+		// 3. Assert: convertTowingtoEsb ต้องไม่ถูกเรียก
+		verify(serviceSpy, never()).convertTowingtoEsb(anyString(), any(FidsAfttab.class));
+	}
+
+	/*@Test
 	@DisplayName("convertVdgstoEsb (ADID=D) uses ACTIONTYPE=U + empty VDGSDEP")
 	void buildsVdgsDeparture() {
 		FidsAfttab f = new FidsAfttab();

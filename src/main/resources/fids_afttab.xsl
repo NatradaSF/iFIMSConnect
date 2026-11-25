@@ -339,128 +339,234 @@
 						</xsl:with-param>
 					</xsl:call-template>
 
-					<xsl:variable name="lastStand" select="//pl_turn/pl_stand_list/pl_stand[last()]"/>
-					<xsl:variable name="m" select="if ($adidMode = 'D') then 'd' else 'a'"/>
-					<xsl:variable name="deletedPosition" select="
-						some $s in $lastStand satisfies (
-							let $pst := $s/pst_rsta_stand
-							return lower-case($s/@action) = 'delete'
-								or lower-case($pst/@action) = 'delete'
-								or (upper-case(normalize-space($pst)) = 'HOLD' 
-									and $pst/@old 
-									and upper-case(normalize-space($pst/@old)) != 'HOLD')
-						)"/>
-					<xsl:variable name="hasStandChange" select="
-						$lastStand/@action or 
-						$lastStand/@old or 
-						$lastStand/*/@action or 
-						$lastStand/*/@old"/>
+					<!-- ============================================================
+						STAND / POSITION LOGIC (รวมคำนวณ positionAction ภาพรวม + lstStand)
+						============================================================ -->
+					<xsl:variable name="allStands" select="//pl_turn/pl_stand_list/pl_stand"/>
+					<!-- พ่นรายการหลุมจอด <lstStand> โดยวนลูปรายการที่ไม่ใช่ HOLD และไม่ถูกลบ -->
+					<lstStand>
+						<xsl:variable name="hasOrder50" select="exists($allStands[normalize-space(pst_order) = '50'])"/>
+						<!-- วนลูป pl_stand ทั้งหมด (รวมตัวที่ถูกสั่งลบเพื่อพ่น action=delete ออกมาให้ครบ) -->
+						<xsl:for-each select="$allStands">
+							<xsl:variable name="order" select="normalize-space(pst_order)"/>
+							<!-- เงื่อนไขกรอง: ถ้ามี order=50 อยู่ และปัจจุบันกำลังดู order=1 ให้ข้ามไป (ไม่เอา 1) -->
+        					<xsl:variable name="skipOrder1" select="$hasOrder50 and $order = '1'"/>
+							<xsl:if test="not($skipOrder1)">
+								<xsl:variable name="standName" select="upper-case(normalize-space(pst_rsta_stand))"/>
+								<xsl:variable name="oldStandName" select="upper-case(normalize-space(pst_rsta_stand/@old))"/>
+								<xsl:variable name="selfAction" select="lower-case(normalize-space(@action))"/>
+								<xsl:variable name="standNodeAction" select="lower-case(normalize-space(pst_rsta_stand/@action))"/>
+								<xsl:variable name="hasChildAction" select="some $c in * satisfies ($c/@action or $c/@old)"/>
 
-					<!-- 1. คำนวณ positionAction (insert / update / delete / none) -->
-					<xsl:variable name="positionAction">
-						<xsl:choose>
-							<!-- กรณีไม่มีหลุมจอด หรือถูกเปลี่ยนเป็น HOLD หรือโดน action DELETE -> ให้เป็น delete -->
-							<xsl:when test="$deletedPosition">
-								<xsl:text>delete</xsl:text>
-							</xsl:when>
-							<xsl:when test="count($lastStand) = 0 or not($hasStandChange)">
-								<xsl:text>none</xsl:text>
-							</xsl:when>
-							<!-- กรณีเปลี่ยนจาก HOLD มาเป็นหลุมจอดใหม่ -> เป็น insert -->
-							<xsl:when test="count($lastStand) = 1 and upper-case(normalize-space($lastStand[1]/pst_rsta_stand/@old)) = 'HOLD'">
-								<xsl:text>insert</xsl:text>
-							</xsl:when>
-							<!-- กรณีอื่นๆ มีข้อมูลหลุมจอด -> เป็น update -->
-							<xsl:otherwise>
-								<xsl:text>update</xsl:text>
-							</xsl:otherwise>
-						</xsl:choose>
-					</xsl:variable>
-					
-					<!-- 🛑 ดักเงื่อนไข: ทำงานเฉพาะเมื่อมีข้อมูล และ pst_rsta_stand ไม่เท่ากับ 'HOLD' -->
-					<xsl:if test="$positionAction != 'none'">
-						<xsl:call-template name="getValue">
-							<xsl:with-param name="tagName" select="'positionAction'"/>
-							<xsl:with-param name="node">
-								<field action="{$positionAction}">
-									<xsl:value-of select="$positionAction"/>
-								</field>
-							</xsl:with-param>
-						</xsl:call-template>
-						<xsl:variable name="standAction" select="$lastStand/*/@action"/>
-						<xsl:call-template name="getValue">
-							<xsl:with-param name="tagName" select="'toid'"/>
-							<xsl:with-param name="node">
-								<field action="{$lastStand/pst_idseq/@action}">
-									<xsl:value-of select="$lastStand/pst_idseq"/>
-								</field>
-							</xsl:with-param>
-						</xsl:call-template>
-						<xsl:call-template name="getValue">
-							<xsl:with-param name="tagName" select="concat('pst', $m)"/>
-							<xsl:with-param name="forceEmit" select="true()"/>
-							<xsl:with-param name="node">
-								<field action="{$standAction[1]}">
-									<xsl:value-of select="$lastStand/pst_rsta_stand"/>
-								</field>
-							</xsl:with-param>
-						</xsl:call-template>
+								<!-- 1. คำนวณ action ระดับ Stand ย่อยแต่ละตัว -->
+								<xsl:variable name="standAction">
+									<xsl:choose>
+										<!-- เคส DELETE: โดนสั่งลบ หรือ เปลี่ยนชื่อหลุมจอดเป็น HOLD -->
+										<xsl:when test="$selfAction = 'delete' 
+													or $standNodeAction = 'delete' 
+													or ($standName = 'HOLD' and $oldStandName != '' and $oldStandName != 'HOLD')">
+											<xsl:text>delete</xsl:text>
+										</xsl:when>
+										
+										<!-- เคส INSERT: โดนสั่งเพิ่ม หรือ เปลี่ยนมาจาก HOLD -->
+										<xsl:when test="$selfAction = 'insert' 
+													or $standNodeAction = 'insert' 
+													or ($oldStandName = 'HOLD' and $standName != '' and $standName != 'HOLD')">
+											<xsl:text>insert</xsl:text>
+										</xsl:when>
 
-						<xsl:call-template name="getValue">
-							<xsl:with-param name="tagName" select="concat('p', $m, 'bs')"/>
-							<xsl:with-param name="forceEmit" select="true()"/>
-							<xsl:with-param name="node">
-								<field action="{$lastStand/pst_beginplan/@action}">
-									<xsl:value-of select="custom:convertDate($lastStand/pst_beginplan)"/>
-								</field>
-							</xsl:with-param>
-						</xsl:call-template>
+										<!-- เคส UPDATE: มีการสั่งแก้ไขที่ตัวมันเอง หรือแท็กลูกตัวใดตัวหนึ่ง -->
+										<xsl:when test="$selfAction = 'update' 
+													or $standNodeAction = 'update' 
+													or $hasChildAction">
+											<xsl:text>update</xsl:text>
+										</xsl:when>
 
-						<xsl:call-template name="getValue">
-							<xsl:with-param name="tagName" select="concat('p', $m, 'es')"/>
-							<xsl:with-param name="forceEmit" select="true()"/>
-							<xsl:with-param name="node">
-								<field action="{$lastStand/pst_endplan/@action}">
-									<xsl:value-of select="custom:convertDate($lastStand/pst_endplan)"/>
-								</field>
-							</xsl:with-param>
-						</xsl:call-template>
+										<!-- Fallback: ถ้าระดับย่อยไม่มีระบุ ให้ใช้ positionAction ภาพรวม -->
+										<xsl:otherwise>
+											<xsl:text>none</xsl:text>
+										</xsl:otherwise>
+									</xsl:choose>
+								</xsl:variable>
 
-						<xsl:call-template name="getValue">
-							<xsl:with-param name="tagName" select="concat('p', $m, 'ba')"/>
-							<xsl:with-param name="forceEmit" select="true()"/>
-							<xsl:with-param name="node">
-								<field action="{$lastStand/pst_beginactual/@action}">
-									<xsl:value-of select="custom:convertDate($lastStand/pst_beginactual)"/>
-								</field>
-							</xsl:with-param>
-						</xsl:call-template>
+								<!-- 🛑 กรองไม่พ่นรายการที่เป็น HOLD และไม่ใช่เคส DELETE -->
+								<xsl:if test="$standName != 'HOLD' or $standAction = 'delete'">
+									<!-- 1. คำนวณ order และ m สำหรับแต่ละ stand item -->
+									<xsl:variable name="order" select="normalize-space(pst_order)"/>
+									<xsl:variable name="m" select="
+										if ($order = '1' or $order = '50') then 'd'
+										else if ($order = '99') then 'a'
+										else if ($adidMode = 'D') then 'd'
+										else 'a'"/>
 
-						<xsl:call-template name="getValue">
-							<xsl:with-param name="tagName" select="concat('p', $m, 'ea')"/>
-							<xsl:with-param name="forceEmit" select="true()"/>
-							<xsl:with-param name="node">
-								<field action="{$lastStand/pst_endactual/@action}">
-									<xsl:value-of select="custom:convertDate($lastStand/pst_endactual)"/>
-								</field>
-							</xsl:with-param>
-						</xsl:call-template>
-					</xsl:if>
-					
-					<xsl:variable name="pstOrderNode" select="$lastStand/pst_towindicator"/>
-					<xsl:variable name="pstOrder" select="normalize-space($pstOrderNode)"/>
-					<xsl:variable name="ftypValue" select="if ($pstOrder = '1' or $pstOrder = '50' or $pstOrder = '99') then 'T' else '-'"/>
+									<stand>
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="'action'"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="$standAction"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- toid -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="'toid'"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="pst_idseq"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- psta / pstd ตามค่า m ('a' หรือ 'd') -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="concat('pst', $m)"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="pst_rsta_stand"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- pabs / pdbs -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="concat('p', $m, 'bs')"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="custom:convertDate(pst_beginplan)"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- paes / pdes -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="concat('p', $m, 'es')"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="custom:convertDate(pst_endplan)"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- paba / pdba -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="concat('p', $m, 'ba')"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="custom:convertDate(pst_beginactual)"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- paea / pdea -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="concat('p', $m, 'ea')"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="custom:convertDate(pst_endactual)"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- schs -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="'schs'"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="custom:convertDate(pst_beginplan)"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- sche -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="'sche'"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="custom:convertDate(pst_endplan)"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- acts -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="'acts'"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="custom:convertDate(pst_towbeginactual)"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- acte -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="'acte'"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="custom:convertDate(pst_beginactual)"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<!-- adid & ftyp -->
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="'adid'"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="$m"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+
+										<xsl:variable name="ftypValue" select="if ($order = '1' or $order = '50' or $order = '99') then 'T' else '-'"/>
+										<xsl:call-template name="getValue">
+											<xsl:with-param name="tagName" select="'ftyp'"/>
+											<xsl:with-param name="forceEmit" select="true()"/>
+											<xsl:with-param name="node">
+												<field action="{$standAction}">
+													<xsl:value-of select="$ftypValue"/>
+												</field>
+											</xsl:with-param>
+										</xsl:call-template>
+									</stand>
+        						</xsl:if>
+        					</xsl:if>
+						</xsl:for-each>
+					</lstStand>
+
+					<xsl:variable name="tifaNode" select="$adidPath/pa_bibt"/>
 					<xsl:call-template name="getValue">
-						<xsl:with-param name="tagName" select="'ftyp'"/>
-						<xsl:with-param name="forceEmit" select="true()"/>
+						<xsl:with-param name="tagName" select="'tifa'"/>
 						<xsl:with-param name="node">
-							<field action="{$pstOrderNode/@action}">
-								<xsl:value-of select="$ftypValue"/>
+							<field action="{$tifaNode/@action}">
+								<xsl:value-of select="custom:convertDate($tifaNode)"/>
 							</field>
 						</xsl:with-param>
 					</xsl:call-template>
 
-					<xsl:variable name="tifdNode" select="
+					<xsl:variable name="tifdNode" select="$adidPath/pd_bobt"/>
+					<xsl:call-template name="getValue">
+						<xsl:with-param name="tagName" select="'tifd'"/>
+						<xsl:with-param name="node">
+							<field action="{$tifdNode/@action}">
+								<xsl:value-of select="custom:convertDate($tifdNode)"/>
+							</field>
+						</xsl:with-param>
+					</xsl:call-template>
+
+					<!-- <xsl:variable name="tifdNode" select="
 						if ($adidMode = 'A') then $adidPath/pa_bibt 
 						else $adidPath/pd_bobt"/>
 					<xsl:call-template name="getValue">
@@ -470,7 +576,7 @@
 								<xsl:value-of select="custom:convertDate($tifdNode)"/>
 							</field>
 						</xsl:with-param>
-					</xsl:call-template>
+					</xsl:call-template> -->
 
 					<xsl:variable name="bagnNode" select="
 						if ($adidMode = 'A') then $adidPath/pl_arrivalloadstatistics_list/pl_arrivalloadstatistics/pals_baggagecount 
@@ -717,14 +823,18 @@
 						if ($adidMode = 'A') then $adidPath/pa_externalflightnumber 
 						else $adidPath/pd_externalflightnumber"/>
 					<xsl:variable name="trknStr" select="string($trknNode[1])"/>
+					<!-- 1. ตัดอักษรนำหน้า 2 ตัวแรกออกก่อน (ถ้าความยาว > 4) -->
+					<xsl:variable name="trimmedHead" select="
+						if (string-length($trknStr) > 4) 
+						then substring($trknStr, 3) 
+						else $trknStr"/>
+					<!-- 2. ลบตัวอักษรภาษาอังกฤษท้ายข้อความออก (ถ้ามี) -->
+					<xsl:variable name="finalTrkn" select="replace($trimmedHead, '[A-Za-z]+$', '')"/>
 					<xsl:call-template name="getValue">
 						<xsl:with-param name="tagName" select="'trkn'"/>
 						<xsl:with-param name="node">
 							<field action="{$trknNode[1]/@action}">
-								<xsl:value-of select="
-									if (string-length($trknStr) > 4) 
-									then substring($trknStr, 3) 
-									else $trknStr"/>
+								<xsl:value-of select="$finalTrkn"/>
 							</field>
 						</xsl:with-param>
 					</xsl:call-template>

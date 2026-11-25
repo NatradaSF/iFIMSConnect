@@ -30,6 +30,11 @@ replay_pid*
 /.apt_generated/
 /.apt_generated_tests/
 
+# Local observability data and credentials
+/logs/
+/ops/elastic/certs/
+/ops/elastic/.env
+
 # Eclipse IDE files
 .classpath
 .project

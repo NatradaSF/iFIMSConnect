@@ -1,15 +1,15 @@
 package sf.sfis.ifimsconnect.service;
 
-import java.io.InputStream;
+
 import java.io.StringReader;
-import java.io.StringWriter;
+
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.xml.transform.stream.StreamSource;
+
 
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
@@ -23,12 +23,12 @@ import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.JAXBException;
 
-import net.sf.saxon.s9api.Processor;
-import net.sf.saxon.s9api.QName;
-import net.sf.saxon.s9api.Serializer;
-import net.sf.saxon.s9api.XdmAtomicValue;
-import net.sf.saxon.s9api.XsltExecutable;
-import net.sf.saxon.s9api.Xslt30Transformer;
+
+
+
+
+
+
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -67,53 +67,15 @@ public class ESBRequestService {
 		}
 	}
 
-	// ─── Saxon XSLT: แปลง MSG → AODB Envelope (aos_inbound.xsl) แทน build+marshal JAXB ───
-	private static final Processor SAXON = new Processor(false);
-	private static final String XSL_RESOURCE = "/aos_inbound.xsl";
-	private static volatile XsltExecutable xsltExecutable;
-
-	/** compile stylesheet ครั้งเดียว (lazy) แล้ว reuse — XsltExecutable เป็น immutable/thread-safe. */
-	private static XsltExecutable xsltExecutable() throws Exception {
-		XsltExecutable exec = xsltExecutable;
-		if (exec == null) {
-			synchronized (ESBRequestService.class) {
-				exec = xsltExecutable;
-				if (exec == null) {
-					try (InputStream is = ESBRequestService.class.getResourceAsStream(XSL_RESOURCE)) {
-						if (is == null) {
-							throw new IllegalStateException("XSL resource not found on classpath: " + XSL_RESOURCE);
-						}
-						exec = SAXON.newXsltCompiler().compile(new StreamSource(is));
-					}
-					xsltExecutable = exec;
-				}
-			}
-		}
-		return exec;
-	}
-
-	/**
-	 * แปลง inbound MSG XML → AODB Envelope XML ด้วย aos_inbound.xsl. ส่ง currentDate (วันปัจจุบัน
-	 * 00:00) เป็น parameter แทน getCurrentDate() เดิม (field airb/land ใช้ตั้ง SOBT/SIBT).
-	 * คืน null ถ้า transform ล้มเหลว.
-	 */
-	private String transformToAos(String xmlString) {
-		try {
-			StringWriter sw = new StringWriter();
-			Serializer out = SAXON.newSerializer(sw);
-			out.setOutputProperty(Serializer.Property.METHOD, "xml");
-			out.setOutputProperty(Serializer.Property.INDENT, "yes");
-			Xslt30Transformer trans = xsltExecutable().load30();
-			trans.setStylesheetParameters(java.util.Map.of(new QName("currentDate"),
-					new XdmAtomicValue(getCurrentDate())));
-			trans.transform(new StreamSource(new StringReader(xmlString)), out);
-			return sw.toString();
-		} catch (Exception e) {
-			log.error("transformToAos: ", e);
-			return null;
-		}
-	}
-
+    // Shared aos_inbound.xsl transformation used by both ESB and XMIDS.
+    private String transformToAos(String xmlString) {
+        try {
+            return sf.sfis.ifimsconnect.utility.AosInboundTransformer.transform(xmlString, getCurrentDate());
+        } catch (RuntimeException e) {
+            log.error("transformToAos: ", e);
+            return null;
+        }
+    }
 	@WebMethod
 	public void requestAodbInbound(@WebParam(name = "aodbInbound") String xmlString) {
 		log.info("Received from WebService...");
@@ -131,6 +93,19 @@ public class ESBRequestService {
 	}
 
 	public void processXmlMessage(String xmlString) {
+		String previousTraceId = MDC.get("esbRequestTraceId");
+		MDC.put("esbRequestTraceId", java.util.UUID.randomUUID().toString());
+		try {
+			sf.sfis.ifimsconnect.utility.EsbRequestLog.write("esb_received", "unknown",
+					xmlString == null ? "unknown" : extractHopo(xmlString), null, xmlString, null);
+			processTracedXmlMessage(xmlString);
+		} finally {
+			if (previousTraceId == null) MDC.remove("esbRequestTraceId");
+			else MDC.put("esbRequestTraceId", previousTraceId);
+		}
+	}
+
+	private void processTracedXmlMessage(String xmlString) {
 		log.info("request AOS Inbound...");
 		//log.info(xmlString);
 		try {
@@ -193,7 +168,7 @@ public class ESBRequestService {
 				artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, out);
 			} else if (systemType.equals("XMIDS")) {//ไม่ได้รับจาก ESB รับจากระบบ Xmids แล้วส่งให้ AOS
 				log.info("Send to AOS_XMIDS_IN...");
-				artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, out);
+				artemisProducer.sendMessage("AOS_XMIDS_IN_"+hopo, hopo, out);
 			} else {
 				log.info("Send to AQ_FROM_FIDS_AOT_AOS_TST...");
 				artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, out);

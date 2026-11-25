@@ -4,6 +4,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import sf.sfis.ifimsconnect.utility.FposPermitJson;
+import com.fasterxml.jackson.databind.JsonNode;
+
+import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import jakarta.jms.TextMessage;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +23,9 @@ public class MQArtemisConsumer {
 
     @Autowired
     ESBResponseService receiverService;
+
+    @Autowired
+    sf.sfis.ifimsconnect.service.FidsPermitFlightService permitFlightService;
 
     // Dedicated logger for raw inbound XML payloads → routed to logs/received.log
     // only
@@ -108,4 +116,63 @@ public class MQArtemisConsumer {
     // e.printStackTrace();
     // }
     // }
+
+    private static final Logger receivedJsonLog = LoggerFactory.getLogger("RECEIVED_JSON");
+
+
+
+    @JmsListener(destination = "AQ_TO_FIDS_AOT_FPOS", containerFactory = "artemisContainerFactory")
+    public void listenFposPermit(Message message) throws JMSException, JsonProcessingException {
+        if (!(message instanceof TextMessage text)) {
+            throw new IllegalArgumentException("FPOS permit requires a TextMessage containing JSON");
+        }
+        String body = text.getText();
+        if (body == null || body.isBlank()) {
+            throw new IllegalArgumentException("FPOS permit message is empty");
+        }
+        receivedJsonLog.info(body);
+        FposPermitJson.Response response = FposPermitJson.parse(body);
+        var permitVersions = sf.sfis.ifimsconnect.utility.FposPermitMapper.toPermitVersions(response);
+        var permitFlights = permitFlightService.match(response, permitVersions);
+        log.info("FPOS matched AFTTAB: flights={} urnos={}", permitFlights.size(),
+                permitFlights.stream().map(sf.sfis.ifimsconnect.model.FidsPermitFlight::getFlightId).toList());
+        for (var version : permitVersions) {
+            log.info("FPOS mapped permit version: {}", version);
+        }
+        JsonNode root = response.root();
+        JsonNode schedule = response.permit();
+        if (response.type() == FposPermitJson.Type.NO_DETAIL) {
+            log.info("FPOS response without permit: refID={} msgCode={} msgDesc={}",
+                    root.path("header").path("refID").asText(), root.path("msg").path("msgCode").asText(),
+                    root.path("msg").path("msgDesc").asText());
+            return;
+        }
+        if (response.type() == FposPermitJson.Type.BLOCK) {
+            log.info("FPOS BLOCK received: refID={} permitNumber={} validFrom={} validTo={} aircraft={} ports={}",
+                    root.path("header").path("refID").asText(), schedule.path("pmtNo").asText(),
+                    schedule.path("operDateFr").asText(), schedule.path("operDateTo").asText(),
+                    schedule.path("blockAcftLst"), schedule.path("portLst"));
+            return;
+        }
+        JsonNode flights = schedule.path("fltLst");
+        log.info("FPOS JSON received: messageId={} refID={} userID={} permitNumber={} flights={} type={} aircraft={}",
+                text.getJMSMessageID(), root.path("header").path("refID").asText(),
+                root.path("header").path("userID").asText(), schedule.path("pmtNo").asText(), flights.size(), response.type(), schedule.path("acftLst"));
+        for (JsonNode flight : flights) {
+            log.info("FPOS flight: fltID={} carrierICAO={} fltNo={} validFrom={} validTo={} dop={} route={} refAction={} legs={}",
+                    flight.path("fltID").asText(), flight.path("carrierICAO").asText(),
+                    flight.path("fltNo").asText(), flight.path("operDateFr").asText(),
+                    flight.path("operDateTo").asText(), flight.path("dop").asText(),
+                    flight.path("rteICAO").asText(), flight.path("refAction").asText(), flight.path("rteBreak").size());
+            int sequence = 0;
+            for (JsonNode leg : flight.path("rteBreak")) {
+                log.info("FPOS leg: fltID={} sequence={} depICAO={} depIATA={} etdUTC={} depNextDay={} arrICAO={} arrIATA={} etaUTC={} arrNextDay={}",
+                        flight.path("fltID").asText(), ++sequence,
+                        leg.path("depICAO").asText(), leg.path("depIATA").asText(),
+                        leg.path("etdUTC").asText(), leg.path("etdNextday").asText(),
+                        leg.path("arrICAO").asText(), leg.path("arrIATA").asText(),
+                        leg.path("etaUTC").asText(), leg.path("etaNextday").asText());
+            }
+        }
+    }
 }

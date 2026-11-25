@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp src/main/java/sf/sfis/ifimsconnect/service/ESBRequestService.java /tmp/ESBReq.bak)",
+      "Bash(cp src/main/java/sf/sfis/ifimsconnect/service/ESBRequestService.java \"C:/Users/SF-PC/AppData/Local/Temp/ESBReq.bak\")",
+      "Bash(sed -i '298,637d' src/main/java/sf/sfis/ifimsconnect/service/ESBRequestService.java)",
+      "Bash(./mvnw -o test -Dtest='ESBRequestServiceSnapshotTest,MsgToAodbXsltTest')",
+      "Bash(git mv *)",
+      "Bash(mv src/main/resources/msg2aodb.xsl src/main/resources/aos_inbound.xsl)",
+      "Bash(mv src/test/java/sf/sfis/ifimsconnect/utility/MsgToAodbXsltTest.java src/test/java/sf/sfis/ifimsconnect/utility/AosInboundXsltTest.java)",
+      "Bash(sed -i s/MsgToAodbXsltTest/AosInboundXsltTest/g src/test/java/sf/sfis/ifimsconnect/utility/AosInboundXsltTest.java src/main/java/sf/sfis/ifimsconnect/service/ESBRequestService.java)",
+      "Bash(./mvnw -o test -Dtest=AosInboundXsltTest)",
+      "Bash(./mvnw -o test -Dtest='AosInboundXsltTest#tempPrintAftn')",
+      "Bash(./mvnw -o test -Dtest='AosInboundXsltTest#tempPrintNoStdt')"
+    ]
+  }
+}

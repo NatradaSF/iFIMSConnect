@@ -43,7 +43,7 @@ public class MQWebSphereProducer {
         } finally {
             MDC.remove("sendEsbKey");
         }
-        mq1Template.convertAndSend(queue, message);
+        sendWithResponseLog(mq1Template, queue, hopo, message);
     }
 
     public void sendToMachine2(String queue, String hopo, String message) {
@@ -58,6 +58,16 @@ public class MQWebSphereProducer {
         } finally {
             MDC.remove("sendEsbKey");
         }
-        mq2Template.convertAndSend(queue, message);
+        sendWithResponseLog(mq2Template, queue, hopo, message);
+    }
+
+    private void sendWithResponseLog(JmsTemplate template, String queue, String hopo, String message) {
+        try {
+            template.convertAndSend(queue, message);
+            sf.sfis.ifimsconnect.utility.EsbResponseLog.write("esb_outbound", "success", hopo, queue, message, null);
+        } catch (RuntimeException e) {
+            sf.sfis.ifimsconnect.utility.EsbResponseLog.write("esb_outbound", "failure", hopo, queue, message, e);
+            throw e;
+        }
     }
 }

@@ -17,7 +17,11 @@
             <pt_pa_arrival>
                 <pl_arrival>
                     <pa_callsign>MMA338</pa_callsign>
-                    <pa_flightrule>I</pa_flightrule>
+                    <pl_atcarrival_list>
+                        <pl_atcarrival>
+                            <paa_flightrule>I</paa_flightrule>
+                        </pl_atcarrival>
+                    </pl_atcarrival_list>
                     <pa_rrwy_runway>01</pa_rrwy_runway>
                     <pa_sibt>2026-06-15T04:30:00Z</pa_sibt>
                     <pa_tldt>2026-06-15T03:30:00Z</pa_tldt>

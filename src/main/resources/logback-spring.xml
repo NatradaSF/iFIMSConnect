@@ -91,6 +91,23 @@
     </appender>
 
     <!-- ส่ง log ของ logger ชื่อ "RECEIVED_XML" ไป SiftingAppender เท่านั้น (ไม่ปนกับ app.log) -->
+    <appender name="RECEIVED_JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/receive/fpos-json.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>logs/receive/fpos-json.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %msg%n</pattern>
+        </encoder>
+    </appender>
+    <logger name="RECEIVED_JSON" level="INFO" additivity="false">
+        <appender-ref ref="RECEIVED_JSON_FILE"/>
+    </logger>
+
     <logger name="RECEIVED_XML" level="INFO" additivity="false">
         <appender-ref ref="RECEIVED_SIFT"/>
     </logger>
@@ -183,6 +200,34 @@
     </logger>
 
     <!-- 📍 Logger ทั้งระบบ -->
+    <!-- Structured ESB request events for Filebeat (one JSON document per line). -->
+    <appender name="ESB_REQUEST_JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/esb-request.json</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>logs/esb-request.%d{yyyy-MM-dd}.%i.json</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder><pattern>%msg%n</pattern><charset>UTF-8</charset></encoder>
+    </appender>
+    <logger name="ESB_REQUEST_JSON" level="INFO" additivity="false">
+        <appender-ref ref="ESB_REQUEST_JSON_FILE"/>
+    </logger>
+
+    <appender name="ESB_RESPONSE_JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/esb-response.json</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>logs/esb-response.%d{yyyy-MM-dd}.%i.json</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder><pattern>%msg%n</pattern><charset>UTF-8</charset></encoder>
+    </appender>
+    <logger name="ESB_RESPONSE_JSON" level="INFO" additivity="false">
+        <appender-ref ref="ESB_RESPONSE_JSON_FILE"/>
+    </logger>
     <root level="INFO">
         <appender-ref ref="INFO_FILE"/>
         <appender-ref ref="ERROR_FILE"/>

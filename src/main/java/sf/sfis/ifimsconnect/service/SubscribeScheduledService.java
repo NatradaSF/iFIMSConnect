@@ -75,7 +75,7 @@ public class SubscribeScheduledService {
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 		LocalDate now = LocalDate.now();
 		tomorrowFrom = now.plusDays(1).atTime(0, 0, 0);
-		tomorrowTo = now.plusDays(1).atTime(23, 59, 59);
+		tomorrowTo = now.plusDays(2).atTime(23, 59, 59);
 		
 		String startTime = tomorrowFrom.format(formatter);
 		String endTime = tomorrowTo.format(formatter);

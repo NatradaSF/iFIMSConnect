@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap-env:Envelope xmlns:aodb="urn:com.tsystems.ac.aodb"
+                   xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+   <soap-env:Header>
+      <aodb:control>
+         <aodb:message-version>1.4</aodb:message-version>
+         <aodb:message-type>UPDATE</aodb:message-type>
+         <aodb:confirm-type>NACK</aodb:confirm-type>
+         <aodb:originator>AFTN</aodb:originator>
+         <aodb:timestamp>2026-05-12T07:08:58</aodb:timestamp>
+         <aodb:sender>IFIMS</aodb:sender>
+         <aodb:receiver>AOS</aodb:receiver>
+         <aodb:station>BKK</aodb:station>
+      </aodb:control>
+   </soap-env:Header>
+   <soap-env:Body>
+      <if_adexpmessage>
+         <iam_originalmessage>IFC5862 111708
+FF VTBSYDYS
+111708 VTBSTHAW
+(FPL-THA659-IS
+-A359/H-SDE2E3GHIJ1J4J5M1RWYZ/LB2D1
+-RKSI0035
+-N0492F400 BOPTA Z51 BEDES Y711 MUGUS Y742 SALMI Q11 GID DCT
+LATIS B591 HCN G86 KAPLI DCT MADRU DCT SULUX DCT IGLEG DCT
+IKELA/K0898S1220 A1 BUNTA/N0480F400 A1 UBL Y20 GRASO Y13 RUKSA
+DCT EASTE
+-VTBS0504 VTBU
+-PBN/A1B1C1D1L1O1S2 NAV/RNP2 DOF/260512 REG/HSTHH EET/RJJJ0102
+RCAA0116 VHHK0236 ZJSA0319 VVHM0343 VLVT0401 VTBB0414 SEL/LSAR
+CODE/885108 ORGN/BKKOWTG PER/C RMK/TCAS II EQUIPPED
+-E/0609 P/106 R/UVE S/DMJ J/LF D/8 412 GREY A/WHITE AND
+PURPLE)</iam_originalmessage>
+      </if_adexpmessage>
+   </soap-env:Body>
+</soap-env:Envelope>

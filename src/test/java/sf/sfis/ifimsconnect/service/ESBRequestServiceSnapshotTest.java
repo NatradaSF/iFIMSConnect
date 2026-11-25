@@ -127,6 +127,7 @@ class ESBRequestServiceSnapshotTest {
 			    <TIMEID>UTC</TIMEID>
 			    <HOPO>BKK</HOPO>
 			    <TIMESTAMP>20260615034320</TIMESTAMP>
+				<URNO>2009913881</URNO>
 			    <ADID>D</ADID>
 			    <STDT>20260615043000</STDT>
 			    <FLNO>8M 338</FLNO>
@@ -151,6 +152,7 @@ class ESBRequestServiceSnapshotTest {
 			    <TIMEID>UTC</TIMEID>
 			    <HOPO>BKK</HOPO>
 			    <TIMESTAMP>20260615034320</TIMESTAMP>
+				<URNO>2009911424</URNO>
 			    <ADID>A</ADID>
 			    <STDT>20260615043000</STDT>
 			    <FLNO>8M 338</FLNO>
