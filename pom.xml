@@ -17,7 +17,7 @@
 	</parent>
 
 	<properties>
-		<java.version>25</java.version>
+		<java.version>17</java.version>
 		<lombok.version>1.18.48</lombok.version>
 	</properties>
 

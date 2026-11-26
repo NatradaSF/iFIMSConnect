@@ -1,5 +1,7 @@
 package sf.sfis.ifimsconnect;
 
+import java.util.function.Consumer;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
@@ -32,44 +34,66 @@ public class MQArtemisConsumer {
     // (additivity=false in logback-spring.xml), keeping bulky XML out of app.log.
     private static final Logger receivedLog = LoggerFactory.getLogger("RECEIVED_XML");
 
-    public void processMessage(Message message, String queueName, String hopo) {
+    private void processMessage(Message message, String queueName, String hopo, Consumer<String> handler) {
         try {
-            if (message instanceof TextMessage textMessage) {
-                String xml = textMessage.getText();
-                log.info("Received XML from ActiveMQ [{}]", queueName);
-
-                // แยกไฟล์ log payload ตาม hopo + queue ผ่าน MDC
-                // (SiftingAppender ใน logback-spring.xml จะอ่านค่า key "recvKey" นี้ไปตั้งชื่อไฟล์)
-                MDC.put("recvKey", hopo + "/receive-" + queueName);
-                try {
-                    receivedLog.info(xml);
-                } finally {
-                    MDC.remove("recvKey"); // กัน MDC ค้างใน thread (listener container ใช้ thread ซ้ำ)
-                }
-
-                receiverService.convertXMLtoObject(xml);
-            } else {
-                log.error("Received non-text message from ActiveMQ [{}]", queueName);
+            if (!(message instanceof TextMessage text)) {
+                throw new IllegalArgumentException("Queue " + queueName + " requires a TextMessage containing XML");
             }
-        } catch (Exception e) {
-            log.error("Error processing message from ActiveMQ [{}]" + queueName, e);
+            String xml = text.getText();
+            if (xml == null || xml.isBlank()) {
+                throw new IllegalArgumentException("XML message from " + queueName + " is empty");
+            }
+            log.info("Received XML from ActiveMQ [{}]", queueName);
+            String previous = MDC.get("recvKey");
+            MDC.put("recvKey", hopo + "/receive-" + queueName);
+            try {
+                receivedLog.info(xml);
+            } finally {
+                if (previous == null) MDC.remove("recvKey"); else MDC.put("recvKey", previous);
+            }
+            handler.accept(xml);
+        } catch (JMSException e) {
+            log.error("Could not read message from ActiveMQ [{}]", queueName, e);
+            throw new IllegalStateException("Could not read message from " + queueName, e);
+        } catch (RuntimeException e) {
+            log.error("Error processing message from ActiveMQ [{}]", queueName, e);
+            throw e;
         }
+    }
+
+    @JmsListener(destination = "AOS_SUBSCRIBE_PLTURN_OUT_BKK", containerFactory = "artemisContainerFactory")
+    public void listenSubscribeTriggerBKK(Message message) {
+        processMessage(message, "AOS_SUBSCRIBE_PLTURN_OUT_BKK", "BKK", receiverService::convertXMLtoObject);
+    }
+
+    @JmsListener(destination = "AOS_VDGS_OUT_BKK", containerFactory = "artemisContainerFactory")
+    public void listenVdgsTriggerBKK(Message message) {
+        processMessage(message, "AOS_VDGS_OUT_BKK", "BKK", receiverService::convertXMLtoObject);
+    }
+
+    @JmsListener(destination = "AOS_SITA_OUT_BKK", containerFactory = "artemisContainerFactory")
+    public void listenSitaTrigger(Message message) {
+        processMessage(message, "AOS_SITA_OUT_BKK", "BKK", xml -> receiverService.sendXMLtoESB("UFIS_OTHERS_OUT", "BKK", xml));
+    }
+
+    @JmsListener(destination = "AOS_TRIGGER_OUT_BKK", containerFactory = "artemisContainerFactory")
+    public void listenTriggerBKK(Message message) {
+        processMessage(message, "AOS_TRIGGER_OUT_BKK", "BKK", xml -> receiverService.sendXMLtoESB("UFIS_TRIGGER_OUT", "BKK", xml));
     }
 
     @JmsListener(destination = "AQ_TO_FIDS_AOT_AOS_TST", containerFactory = "artemisContainerFactory")
     public void listenFidsTriggerBKK(Message message) {
-        processMessage(message, "AQ_TO_FIDS_AOT_AOS_TST", "BKK");
+        processMessage(message, "AQ_TO_FIDS_AOT_AOS_TST", "BKK", receiverService::convertXMLtoObject);
     }
 
     @JmsListener(destination = "AQ_TO_AFTN_AOT_AOS_TST", containerFactory = "artemisContainerFactory")
     public void listenAftnTrigger(Message message) {
-        processMessage(message, "AQ_TO_AFTN_AOT_AOS_TST", "BKK");
+        processMessage(message, "AQ_TO_AFTN_AOT_AOS_TST", "BKK", receiverService::convertXMLtoObject);
     }
 
-    @JmsListener(destination = "AQ_TO_SITA_AOT_AOS_TST", containerFactory = "artemisContainerFactory")
-    public void listenSitaTrigger(Message message) {
+    /* public void listenSitaTrigger(Message message) {
         processMessage(message, "AQ_TO_SITA_AOT_AOS_TST", "BKK");
-    }
+    } */
 
     /*
      * @JmsListener(destination = "AQ_TO_AFTN_AOT_AOS_TST", containerFactory =

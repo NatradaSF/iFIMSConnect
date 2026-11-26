@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import sf.sfis.ifimsconnect.MQArtemisProducer;
 import sf.sfis.ifimsconnect.dto.XmidsBeltRequest;
 import sf.sfis.ifimsconnect.utility.AosInboundTransformer;
+import sf.sfis.ifimsconnect.utility.XmidsLog;
 
 @Service
 @RequiredArgsConstructor
@@ -24,9 +25,24 @@ public class XmidsBeltService {
     private final MQArtemisProducer producer;
 
     public void send(XmidsBeltRequest request) {
-        String xml = toXml(request);
-        String hopo = normalizeHopo(request.hopo());
-        producer.sendMessage(QUEUE_PREFIX + hopo, hopo, xml);
+        var audit = XmidsLog.received("belt", request == null ? null : request.hopo(), request);
+        String xml;
+        String hopo;
+        try {
+            xml = toXml(request);
+            hopo = normalizeHopo(request.hopo());
+        } catch (RuntimeException e) {
+            audit.rejected(request, e);
+            throw e;
+        }
+        String queue = QUEUE_PREFIX + hopo;
+        try {
+            producer.sendMessage(queue, hopo, xml);
+        } catch (RuntimeException e) {
+            audit.sent(queue, xml, e);
+            throw e;
+        }
+        audit.sent(queue, xml, null);
     }
 
     public String toXml(XmidsBeltRequest r) {

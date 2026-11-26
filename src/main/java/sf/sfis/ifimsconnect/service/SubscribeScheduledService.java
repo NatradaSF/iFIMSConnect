@@ -52,7 +52,7 @@ public class SubscribeScheduledService {
 		String endTime = tomorrowTo.format(formatter);
 		String dataType = "pl_turn";
 
-		subscribeRequestService.subscribe(startTime, endTime, dataType);
+		subscribeRequestService.subscribe("BKK", startTime, endTime, dataType);
 	}
 
 	@Scheduled(cron = "1 0 0 * * ?") //ทุกๆ เที่ยงคืนเลยไป 1 วิของวันถัดไป เพื่อรับข้อมูลของ Common Counter
@@ -67,7 +67,7 @@ public class SubscribeScheduledService {
 		String dataType = "pl_desk";
 
 		//subscribeRequestService.subscribe(startTime, endTime, dataType);
-		subscribeRequestService.requestDataset(startTime, endTime, dataType);
+		subscribeRequestService.requestDataset("BKK", startTime, endTime, dataType);
 	}
 	
 	@Scheduled(cron = "0 0 17 * * ?") // ทุกๆ 5 โมงเย็น รับข้อมูลของ Flight วันถัดไป โดยใช้ Subscribe เดิมที่รันไว้ตอน 00.01
@@ -81,6 +81,6 @@ public class SubscribeScheduledService {
 		String endTime = tomorrowTo.format(formatter);
 		String dataType = "pl_turn";
 
-		subscribeRequestService.requestDataset(startTime, endTime, dataType);
+		subscribeRequestService.requestDataset("BKK", startTime, endTime, dataType);
 	}
 }

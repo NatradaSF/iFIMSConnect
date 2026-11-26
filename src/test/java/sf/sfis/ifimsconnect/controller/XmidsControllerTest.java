@@ -32,7 +32,7 @@ class XmidsControllerTest {
 
     @BeforeEach void setup() {
         producer = mock(MQArtemisProducer.class);
-        mvc = MockMvcBuilders.standaloneSetup(new XmidsController(new XmidsBeltService(producer), new sf.sfis.ifimsconnect.service.XmidsGateService(producer))).build();
+        mvc = MockMvcBuilders.standaloneSetup(new XmidsController(new XmidsBeltService(producer), new sf.sfis.ifimsconnect.service.XmidsGateService(producer), new sf.sfis.ifimsconnect.service.XmidsCounterService(producer))).build();
     }
 
     private ObjectNode request() {

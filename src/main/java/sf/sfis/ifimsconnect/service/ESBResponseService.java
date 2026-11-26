@@ -179,25 +179,29 @@ public class ESBResponseService {
 						originator);
 				if (arrivalAfttab != null) {
 					String xmlEsb = convertFidsAfftabtoEsb(timestamp, originator, arrivalAfttab);
-					if (xmlEsb != null) {
-						log.info("Update arrival flight to ESB...");
-						// log.info(xmlEsb);
-						sendToOutboundQueue("UFIS_FLIGHT_OUT", hopo, xmlEsb);
+					if ("VDGS".equalsIgnoreCase(originator)) {
+						sendVdgs(timestamp, arrivalAfttab);
 					} else {
-						log.info("No data found for ESB update.");
-					}
+						if (xmlEsb != null) {
+							log.info("Update arrival flight to ESB...");
+							// log.info(xmlEsb);
+							sendXMLtoESB("UFIS_FLIGHT_OUT", hopo, xmlEsb);
+						} else {
+							log.info("No data found for ESB update.");
+						}
 
-					// Send counter to Outbound UFIS_COUNTER_OUT
-					// sendCounter(timestamp, arrivalAfttab); Arrival ไม่มี Counter
-					// Send gate to Outbound UFIS_GATE_OUT
-					sendGate(timestamp, arrivalAfttab);
-					// Send belt to Outbound UFIS_BELT_OUT
-					sendBelt(timestamp, arrivalAfttab);
-					// Send acposition to Outbound UFIS_ACPOSITION_OUT
-					sendAcposition(timestamp, arrivalAfttab);
-					// Send towing to Outbound UFIS_OTHERS_OUT
-					sendTowing(timestamp, arrivalAfttab);
+						// Send counter to Outbound UFIS_COUNTER_OUT
+						// sendCounter(timestamp, arrivalAfttab); Arrival ไม่มี Counter
+						// Send gate to Outbound UFIS_GATE_OUT
+						sendGate(timestamp, arrivalAfttab);
+						// Send belt to Outbound UFIS_BELT_OUT
+						sendBelt(timestamp, arrivalAfttab);
+						// Send acposition to Outbound UFIS_ACPOSITION_OUT
+						sendAcposition(timestamp, arrivalAfttab);
+						// Send towing to Outbound UFIS_OTHERS_OUT
+						sendTowing(timestamp, arrivalAfttab);
 					
+					}
 				}
 
 				// Departure
@@ -205,24 +209,28 @@ public class ESBResponseService {
 						"D", originator);
 				if (departureAfttab != null) {
 					String xmlEsb = convertFidsAfftabtoEsb(timestamp, originator, departureAfttab);
-					if (xmlEsb != null) {
-						log.info("Update departure flight to ESB...");
-						// log.info(xmlEsb);
-						sendToOutboundQueue("UFIS_FLIGHT_OUT", hopo, xmlEsb);
+					if ("VDGS".equalsIgnoreCase(originator)) {
+						sendVdgs(timestamp, departureAfttab);
 					} else {
-						log.info("No data found for ESB update.");
-					}
+						if (xmlEsb != null) {
+							log.info("Update departure flight to ESB...");
+							// log.info(xmlEsb);
+							sendXMLtoESB("UFIS_FLIGHT_OUT", hopo, xmlEsb);
+						} else {
+							log.info("No data found for ESB update.");
+						}
 
-					// Send counter to Outbound UFIS_COUNTER_OUT
-					sendCounter(timestamp, departureAfttab);
-					// Send gate to Outbound UFIS_GATE_OUT
-					sendGate(timestamp, departureAfttab);
-					// Send belt to Outbound UFIS_BELT_OUT
-					// sendBelt(timestamp, departureAfttab); Departure ไม่มี Belt
-					// Send acposition to Outbound UFIS_ACPOSITION_OUT
-					sendAcposition(timestamp, departureAfttab);
-					// Send towing to Outbound UFIS_OTHERS_OUT
-					sendTowing(timestamp, departureAfttab);
+						// Send counter to Outbound UFIS_COUNTER_OUT
+						sendCounter(timestamp, departureAfttab);
+						// Send gate to Outbound UFIS_GATE_OUT
+						sendGate(timestamp, departureAfttab);
+						// Send belt to Outbound UFIS_BELT_OUT
+						// sendBelt(timestamp, departureAfttab); Departure ไม่มี Belt
+						// Send acposition to Outbound UFIS_ACPOSITION_OUT
+						sendAcposition(timestamp, departureAfttab);
+						// Send towing to Outbound UFIS_OTHERS_OUT
+						sendTowing(timestamp, departureAfttab);
+					}
 				}
 
 				// Save data to Redis.
@@ -481,7 +489,7 @@ public class ESBResponseService {
 
 				if (xmlEsb != null) {
 					log.info("Update {} counter ({}) to ESB...", isCommon ? "Common" : "Dedicated", item.getCkic());
-					sendToOutboundQueue("UFIS_COUNTER_OUT", fidsAfttab.getHopo(), xmlEsb);
+					sendXMLtoESB("UFIS_COUNTER_OUT", fidsAfttab.getHopo(), xmlEsb);
 				}
 			}
 		}
@@ -580,7 +588,7 @@ public class ESBResponseService {
 			String xmlEsb = convertGatetoEsb(updateTime, fidsAfttab);
 			if (xmlEsb != null) {
 				log.info("Update gate to ESB...");
-				sendToOutboundQueue("UFIS_GATE_OUT", fidsAfttab.getHopo(), xmlEsb);
+				sendXMLtoESB("UFIS_GATE_OUT", fidsAfttab.getHopo(), xmlEsb);
 			}
 		}
 	}
@@ -652,7 +660,7 @@ public class ESBResponseService {
 			String xmlEsb = convertBelttoEsb(updateTime, fidsAfttab);
 			if (xmlEsb != null) {
 				log.info("Update belt to ESB...");
-				sendToOutboundQueue("UFIS_BELT_OUT", fidsAfttab.getHopo(), xmlEsb);
+				sendXMLtoESB("UFIS_BELT_OUT", fidsAfttab.getHopo(), xmlEsb);
 			}
 		}
 	}
@@ -730,7 +738,7 @@ public class ESBResponseService {
 		if (fidsAfttab != null && fidsAfttab.getPositionAction() != null && !"T".equalsIgnoreCase(fidsAfttab.getFtyp())) {
 			String xmlEsb = convertAcpositiontoEsb(updateTime, fidsAfttab);
 			if (xmlEsb != null) {
-				sendToOutboundQueue("UFIS_ACPOSITION_OUT", fidsAfttab.getHopo(), xmlEsb);
+				sendXMLtoESB("UFIS_ACPOSITION_OUT", fidsAfttab.getHopo(), xmlEsb);
 			}
 		}
 	}
@@ -792,10 +800,10 @@ public class ESBResponseService {
 	/**
 	 * ส่ง VDGS เข้าคิว UFIS_TRIGGER_OUT_{HOPO}
 	 */
-	public void sendEmptyVdgs(String updateTime, FidsAfttab fidsAfttab) {
+	public void sendVdgs(String updateTime, FidsAfttab fidsAfttab) {
 		String xmlEsb = convertVdgstoEsb(updateTime, fidsAfttab);
 		if (xmlEsb != null) {
-			sendToOutboundQueue("UFIS_TRIGGER_OUT", fidsAfttab.getHopo(), xmlEsb);
+			sendXMLtoESB("UFIS_TRIGGER_OUT", fidsAfttab.getHopo(), xmlEsb);
 		}
 	}
 
@@ -874,7 +882,7 @@ public class ESBResponseService {
 		if (fidsAfttab != null && fidsAfttab.getPositionAction() != null && "T".equalsIgnoreCase(fidsAfttab.getFtyp())) {
 			String xmlEsb = convertTowingtoEsb(updateTime, fidsAfttab);
 			if (xmlEsb != null) {
-				sendToOutboundQueue("UFIS_OTHERS_OUT", fidsAfttab.getHopo(), xmlEsb);
+				sendXMLtoESB("UFIS_OTHERS_OUT", fidsAfttab.getHopo(), xmlEsb);
 			}
 		}
 	}
@@ -924,31 +932,6 @@ public class ESBResponseService {
 		return null;
 	}
 
-	/**
-	 * ส่ง SITA bulk file เข้าคิว UFIS_OTHERS_OUT_{HOPO} (ใช้คิวร่วมกับ towing).
-	 */
-	public void sendSita(String updateTime, String hopo, String fileName, String content) {
-		String xmlEsb = convertSitatoEsb(updateTime, hopo, fileName, content);
-		if (xmlEsb != null) {
-			sendToOutboundQueue("UFIS_OTHERS_OUT", hopo, xmlEsb);
-		}
-	}
-
-	/**
-	 * ส่งต่อ File Ready เข้าคิว UFIS_TRIGGER_OUT_&lt;hopo&gt; แบบ passthrough — รับ
-	 * XML ที่ปั้นมา
-	 * เรียบร้อยแล้วจากต้นทาง แล้วลงคิวต่อเลย ไม่ parse/ไม่ build/ไม่เก็บ backend
-	 * (iFIMSConnect เป็น
-	 * แค่ตัวกลางรับ-ส่งต่อ). ใช้คิวร่วมกับ VDGS.
-	 *
-	 * @param hopo   สำหรับ routing/ชื่อคิวเท่านั้น (payload ไม่มี hopo)
-	 * @param xmlEsb XML File Ready ที่พร้อมส่ง (ปั้นมาจากต้นทางแล้ว)
-	 */
-	public void sendFileReady(String hopo, String xmlEsb) {
-		if (xmlEsb != null) {
-			sendToOutboundQueue("UFIS_TRIGGER_OUT", hopo, xmlEsb);
-		}
-	}
 
 	/**
 	 * สร้าง INFOBJ_GENERIC (ส่วนหัว) สำหรับ outbound message ทุกคิว โดยดึงค่าจาก
@@ -1065,7 +1048,7 @@ public class ESBResponseService {
 	 *                  method จะต่อ
 	 *                  "_&lt;HOPO&gt;" ให้เอง เป็น "UFIS_GATE_OUT_BKK"
 	 */
-	private void sendToOutboundQueue(String queueBase, String hopo, String xmlEsb) {
+	public void sendXMLtoESB(String queueBase, String hopo, String xmlEsb) {
 		String queueName = queueBase + "_" + hopo;
 		if (webSphereEnabled) {
 			if (hopo.equalsIgnoreCase("BKK")) {

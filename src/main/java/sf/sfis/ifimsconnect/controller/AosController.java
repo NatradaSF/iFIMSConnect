@@ -27,14 +27,18 @@ public class AosController {
             .withResolverStyle(ResolverStyle.STRICT);
     private final SubscribeRequestService service;
 
-    public record ManualRequest(String startTime, String endTime, String dataType) { }
+    public record ManualRequest(String hopo, String startTime, String endTime, String dataType) {
+        public ManualRequest {
+            if (hopo != null) hopo = hopo.trim().toUpperCase(java.util.Locale.ROOT);
+        }
+    }
     public record ManualResponse(boolean success, String operation, String message) { }
 
     @PostMapping(value = "/subscribe", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ManualResponse> subscribe(@RequestBody ManualRequest request) {
         validate(request);
         try {
-            service.subscribe(request.startTime(), request.endTime(), request.dataType());
+            service.subscribe(request.hopo(), request.startTime(), request.endTime(), request.dataType());
             return sent("SUBSCRIBE");
         } catch (RuntimeException e) {
             return failed("SUBSCRIBE", e);
@@ -45,7 +49,7 @@ public class AosController {
     public ResponseEntity<ManualResponse> request(@RequestBody ManualRequest request) {
         validate(request);
         try {
-            service.requestDataset(request.startTime(), request.endTime(), request.dataType());
+            service.requestDataset(request.hopo(), request.startTime(), request.endTime(), request.dataType());
             return sent("DATASET");
         } catch (RuntimeException e) {
             return failed("DATASET", e);
@@ -56,6 +60,9 @@ public class AosController {
         if (request == null || request.startTime() == null || request.endTime() == null
                 || request.dataType() == null || request.dataType().isBlank()) {
             throw new IllegalArgumentException("startTime, endTime and dataType are required");
+        }
+        if (request.hopo() == null || !request.hopo().matches("[A-Z]{3}")) {
+            throw new IllegalArgumentException("hopo is required and must be a 3-letter airport code");
         }
         LocalDateTime from, to;
         try {

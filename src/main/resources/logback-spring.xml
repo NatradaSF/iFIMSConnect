@@ -228,6 +228,28 @@
     <logger name="ESB_RESPONSE_JSON" level="INFO" additivity="false">
         <appender-ref ref="ESB_RESPONSE_JSON_FILE"/>
     </logger>
+    <!-- XMIDS REST JSON and outbound AOS XML, grouped by direction/airport/operation. -->
+    <appender name="XMIDS_SIFT" class="ch.qos.logback.classic.sift.SiftingAppender">
+        <discriminator>
+            <key>xmidsLogKey</key>
+            <defaultValue>receive/unknown/unknown</defaultValue>
+        </discriminator>
+        <sift>
+            <appender name="XMIDS-${xmidsLogKey}" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                <file>logs/xmids/${xmidsLogKey}.log</file>
+                <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                    <fileNamePattern>logs/xmids/${xmidsLogKey}.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+                    <maxFileSize>10MB</maxFileSize>
+                    <maxHistory>30</maxHistory>
+                    <totalSizeCap>1GB</totalSizeCap>
+                </rollingPolicy>
+                <encoder><pattern>%msg%n</pattern><charset>UTF-8</charset></encoder>
+            </appender>
+        </sift>
+    </appender>
+    <logger name="XMIDS_JSON" level="INFO" additivity="false">
+        <appender-ref ref="XMIDS_SIFT"/>
+    </logger>
     <root level="INFO">
         <appender-ref ref="INFO_FILE"/>
         <appender-ref ref="ERROR_FILE"/>

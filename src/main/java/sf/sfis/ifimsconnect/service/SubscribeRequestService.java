@@ -35,7 +35,7 @@ public class SubscribeRequestService {
 		}
 	}
 
-	public void subscribe(String starttime, String endtime, String dataType) {
+	public void subscribe(String hopo, String starttime, String endtime, String dataType) {
 		try {
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 	        LocalDateTime today = LocalDateTime.now();
@@ -68,17 +68,17 @@ public class SubscribeRequestService {
 			marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
 			marshaller.marshal(envelope, writer);
 
-			log.info("Subscribe "+dataType+" from "+starttime+" to "+endtime);
-			//log.info(writer.toString());
-			artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", "BKK", writer.toString());
-			
+			log.info(hopo+" : Subscribe "+dataType+" from "+starttime+" to "+endtime);
+
+			/* artemisProducer.sendMessage("AOS_SUBSCRIBE_PLTURN_IN_"+hopo, hopo, writer.toString()); */
+			artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, writer.toString());
 		} catch (JAXBException e) {
         	log.error("subscribe: ", e);
 			throw new IllegalStateException("Could not build SUBSCRIBE XML", e);
 		}
 	}
 	
-	public void requestDataset(String starttime, String endtime, String dataType) {
+	public void requestDataset(String hopo, String starttime, String endtime, String dataType) {
 		//log.info("Request Dataset...");
 		try {
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
@@ -111,9 +111,10 @@ public class SubscribeRequestService {
 			marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
 			marshaller.marshal(envelope, writer);
 
-			log.info("Request "+dataType+" from "+starttime+" to "+endtime);
+			log.info(hopo+" : Request "+dataType+" from "+starttime+" to "+endtime);
 			//log.info(writer.toString());
-			artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", "BKK", writer.toString());
+			/* artemisProducer.sendMessage("AOS_SUBSCRIBE_PLTURN_IN_"+hopo, hopo, writer.toString()); */
+			artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, writer.toString());
 		} catch (JAXBException e) {
         	log.error("requestDataset: ", e);
 			throw new IllegalStateException("Could not build DATASET XML", e);

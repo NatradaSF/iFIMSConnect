@@ -51,7 +51,14 @@ public class MQWebSphereConsumer {
 
                 // อ่านขนาดของข้อมูลดิบทั้งหมด
                 byte[] buffer = new byte[(int) bytesMessage.getBodyLength()];
-                bytesMessage.readBytes(buffer);
+                int offset = 0;
+                while (offset < buffer.length) {
+                    byte[] chunk = new byte[buffer.length - offset];
+                    int count = bytesMessage.readBytes(chunk);
+                    if (count <= 0) throw new IllegalArgumentException("Incomplete XML BytesMessage");
+                    System.arraycopy(chunk, 0, buffer, offset, count);
+                    offset += count;
+                }
 
                 // แปลงไบนารีกลับมาเป็นตัวอักษรสากล (UTF-8) ตามมาตรฐานที่เราตั้งค่าตู้ไว้
                 xmlContent = new String(buffer, java.nio.charset.StandardCharsets.UTF_8);
@@ -64,7 +71,7 @@ public class MQWebSphereConsumer {
                 } finally {
                     MDC.remove("recvEsbKey");
                 }
-                receiverService.processXmlMessage(xmlContent);
+                receiverService.processXmlMessage(xmlContent, hopo);
             } else {
                 log.error("Received unsupported message type ({}) from WebsphereMQ [{}]",
                         message.getClass().getName(), queueName);
@@ -82,7 +89,9 @@ public class MQWebSphereConsumer {
                 log.error("Received non-text message from WebsphereMQ [{}]", queueName);
             } */
         } catch (Exception e) {
-            log.error("Error processing message from WebsphereMQ [{}]" + queueName, e);
+            log.error("Error processing message from WebsphereMQ [{}]", queueName, e);
+            if (e instanceof RuntimeException failure) throw failure;
+            throw new IllegalStateException("Could not process message from " + queueName, e);
         }
     }
 

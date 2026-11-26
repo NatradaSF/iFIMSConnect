@@ -695,13 +695,26 @@ import jakarta.xml.bind.annotation.XmlType;
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "", propOrder = {
-    "msgstreamin"
+    "msgstreamin",
+    "batchfilein"
 })
 @XmlRootElement(name = "MSG")
 public class MSG {
 
     @XmlElement(name = "MSGSTREAM_IN")
     protected MSG.MSGSTREAMIN msgstreamin;
+
+    @XmlElement(name = "BATCHFILE_IN")
+    protected sf.sfis.ifimsconnect.esb.filereadyin.MSG.BATCHFILEIN batchfilein;
+
+    public sf.sfis.ifimsconnect.esb.filereadyin.MSG.BATCHFILEIN getBATCHFILEIN() {
+        return batchfilein;
+    }
+
+    public void setBATCHFILEIN(sf.sfis.ifimsconnect.esb.filereadyin.MSG.BATCHFILEIN value) {
+        this.batchfilein = value;
+    }
+
 
     /**
      * Gets the value of the msgstreamin property.

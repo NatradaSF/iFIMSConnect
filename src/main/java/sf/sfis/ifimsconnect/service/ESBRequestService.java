@@ -1,7 +1,6 @@
 package sf.sfis.ifimsconnect.service;
 
 
-import java.io.StringReader;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -33,6 +32,7 @@ import jakarta.xml.bind.JAXBException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import sf.sfis.ifimsconnect.MQArtemisProducer;
+import sf.sfis.ifimsconnect.utility.JaxbXmlReader;
 import sf.sfis.ifimsconnect.esb.figurein.FigureMessageIn;
 import sf.sfis.ifimsconnect.esb.realtimeinbound.MSG;
 import sf.sfis.ifimsconnect.esb.realtimeinbound.MSG.MSGSTREAMIN.INFOBJGENERIC;
@@ -57,15 +57,7 @@ public class ESBRequestService {
 	}
 
 	// Cached JAXBContext — thread-safe, built once instead of per message (ใช้อ่าน generic + terminal handlers).
-	private static final JAXBContext MSG_CTX = newContext(MSG.class);
-
-	private static JAXBContext newContext(Class<?> clazz) {
-		try {
-			return JAXBContext.newInstance(clazz);
-		} catch (JAXBException e) {
-			throw new IllegalStateException("Failed to init JAXBContext for " + clazz.getName(), e);
-		}
-	}
+	private static final JAXBContext MSG_CTX = JaxbXmlReader.newContext(MSG.class);
 
     // Shared aos_inbound.xsl transformation used by both ESB and XMIDS.
     private String transformToAos(String xmlString) {
@@ -93,26 +85,42 @@ public class ESBRequestService {
 	}
 
 	public void processXmlMessage(String xmlString) {
+		processXmlMessage(xmlString, xmlString == null ? "unknown" : extractHopo(xmlString));
+	}
+
+	@WebMethod(exclude = true)
+	public void processXmlMessage(String xmlString, String hopo) {
 		String previousTraceId = MDC.get("esbRequestTraceId");
 		MDC.put("esbRequestTraceId", java.util.UUID.randomUUID().toString());
 		try {
 			sf.sfis.ifimsconnect.utility.EsbRequestLog.write("esb_received", "unknown",
-					xmlString == null ? "unknown" : extractHopo(xmlString), null, xmlString, null);
-			processTracedXmlMessage(xmlString);
+					hopo, null, xmlString, null);
+			processTracedXmlMessage(xmlString, hopo);
 		} finally {
 			if (previousTraceId == null) MDC.remove("esbRequestTraceId");
 			else MDC.put("esbRequestTraceId", previousTraceId);
 		}
 	}
 
-	private void processTracedXmlMessage(String xmlString) {
+	private void processTracedXmlMessage(String xmlString, String hopo) {
 		log.info("request AOS Inbound...");
 		//log.info(xmlString);
 		try {
-			MSG msg = (MSG) MSG_CTX.createUnmarshaller().unmarshal(new StringReader(xmlString));
+			MSG msg = JaxbXmlReader.read(MSG_CTX, xmlString, MSG.class);
+            if (msg.getBATCHFILEIN() != null) {
+                if (msg.getMSGSTREAMIN() != null) {
+                    throw new IllegalArgumentException("MSG must not mix BATCHFILE_IN and MSGSTREAM_IN");
+                }
+                if (hopo == null || !hopo.trim().matches("[a-zA-Z]{3}")) {
+                    throw new IllegalArgumentException("HOPO is required for BATCHFILE_IN routing");
+                }
+                artemisProducer.sendMessage("AOS_DATASYNC_IN_" + hopo, hopo, xmlString);
+                return;
+            }
+
 			INFOBJGENERIC infobjgeneric = msg.getMSGSTREAMIN().getINFOBJGENERIC();
 			String systemType = infobjgeneric.getMESSAGEORIGIN();
-			String hopo = infobjgeneric.getHOPO();
+			//String hopo = infobjgeneric.getHOPO();
 
 			// terminal handlers — รับเข้า object ของเราเอง (ไม่แปลงเป็น AODB / ไม่ส่งต่อคิว AOS)
 			FigureMessageIn.InfobjFigure infobjfigure = msg.getMSGSTREAMIN().getMSGOBJECTS().getINFOBJFIGURE();
@@ -140,34 +148,34 @@ public class ESBRequestService {
 			}
 			//เมื่อมีคิวใหม่แล้ว แยกคิวตาม systemType เช่น  VDGS, AFTN, SITA, ATCA
 			if (systemType.equals("AFTN")) {
-				log.info("Send to AOS_AFTN_IN...");
-				artemisProducer.sendMessage("AQ_FROM_AFTN_AOT_AOS_TST", hopo, out);
+				log.info("Send to AOS_AFTN_IN_"+hopo);
+				artemisProducer.sendMessage("AOS_AFTN_IN_"+hopo, hopo, out);
 			} else if (systemType.equals("SITA")) {
-				log.info("Send to AOS_SITA_IN...");
-				artemisProducer.sendMessage("AQ_FROM_SITA_AOT_AOS_TST", hopo, out);
-			} else if (systemType.equals("ATC")) {
-				log.info("Send to AOS_ATC_IN...");
-				artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, out);
+				log.info("Send to AOS_SITA_IN_"+hopo);
+				artemisProducer.sendMessage("AOS_SITA_IN_"+hopo, hopo, out);
+			} else if (systemType.equals("ATCA")) {
+				log.info("Send to AOS_ATC_IN_"+hopo);
+				artemisProducer.sendMessage("AOS_ATC_IN_"+hopo, hopo, out);
 			} else if (systemType.equals("IDEP")) {
-				log.info("Send to AOS_IDEP_IN...");
-				artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, out);
-			} else if (systemType.equals("ACDM")) {
-				log.info("Send to AOS_ACDM_IN...");
-				artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, out);
+				log.info("Send to AOS_IDEP_IN_"+hopo);
+				artemisProducer.sendMessage("AOS_IDEP_IN_"+hopo, hopo, out);
+			} else if (systemType.equals("CDM")) {
+				log.info("Send to AOS_ACDM_IN_"+hopo);
+				artemisProducer.sendMessage("AOS_ACDM_IN_"+hopo, hopo, out);
 			} else if (systemType.equals("VDGS")) {
-				log.info("Send to AOS_VDGS_IN...");
-				artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, out);
+				log.info("Send to AOS_VDGS_IN_"+hopo);
+				artemisProducer.sendMessage("AOS_VDGS_IN_"+hopo, hopo, out);
 			} else if (systemType.equals("BHS")) {
-				log.info("Send to AOS_BHS_IN...");
-				artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, out);
-			} else if (systemType.equals("PG")) {
-				log.info("Send to AOS_OTHERS_IN...");
-				artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, out);
+				log.info("Send to AOS_BHS_IN_"+hopo);
+				artemisProducer.sendMessage("AOS_BHS_IN_"+hopo, hopo, out);
+			} else if (systemType.equals("PG")) {//for support others subsystem in the future.
+				log.info("Send to AOS_OTHERS_IN_"+hopo);
+				artemisProducer.sendMessage("AOS_OTHERS_IN_"+hopo, hopo, out);
 			} else if (systemType.equals("SWIM")) {
-				log.info("Send to AOS_SWIM_IN...");
-				artemisProducer.sendMessage("AQ_FROM_FIDS_AOT_AOS_TST", hopo, out);
+				log.info("Send to AOS_SWIM_IN_"+hopo);
+				artemisProducer.sendMessage("AOS_SWIM_IN_"+hopo, hopo, out);
 			} else if (systemType.equals("XMIDS")) {//ไม่ได้รับจาก ESB รับจากระบบ Xmids แล้วส่งให้ AOS
-				log.info("Send to AOS_XMIDS_IN...");
+				log.info("Send to AOS_XMIDS_IN_"+hopo);
 				artemisProducer.sendMessage("AOS_XMIDS_IN_"+hopo, hopo, out);
 			} else {
 				log.info("Send to AQ_FROM_FIDS_AOT_AOS_TST...");
@@ -176,7 +184,7 @@ public class ESBRequestService {
 
 		} catch (JAXBException e) {
 			log.error("requestAodbInbound: ", e);
-			// e.printStackTrace();
+            throw new IllegalStateException("Could not read ESB XML message", e);
 		}
 	}
 

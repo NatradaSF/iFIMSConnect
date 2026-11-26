@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import sf.sfis.ifimsconnect.dto.XmidsBeltRequest;
 import sf.sfis.ifimsconnect.dto.XmidsGateRequest;
+import sf.sfis.ifimsconnect.dto.XmidsCounterRequest;
+import sf.sfis.ifimsconnect.service.XmidsCounterService;
 import sf.sfis.ifimsconnect.service.XmidsGateService;
 import sf.sfis.ifimsconnect.service.XmidsBeltService;
 
@@ -19,6 +21,7 @@ import sf.sfis.ifimsconnect.service.XmidsBeltService;
 public class XmidsController {
     private final XmidsBeltService service;
     private final XmidsGateService gateService;
+    private final XmidsCounterService counterService;
     public record Result(boolean success, String message) { }
 
     @PostMapping(value = "/belt", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -43,6 +46,19 @@ public class XmidsController {
             return ResponseEntity.badRequest().body(new Result(false, e.getMessage()));
         } catch (RuntimeException e) {
             log.error("XMIDS gate send failed", e);
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(new Result(false, "Could not send XMIDS message; check application logs"));
+        }
+    }
+    @PostMapping(value = "/counter", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Result> updateCounter(@RequestBody XmidsCounterRequest request) {
+        try {
+            counterService.send(request);
+            return ResponseEntity.ok(new Result(true, "Message sent to Artemis; AOS processing is not yet confirmed"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new Result(false, e.getMessage()));
+        } catch (RuntimeException e) {
+            log.error("XMIDS counter send failed", e);
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                     .body(new Result(false, "Could not send XMIDS message; check application logs"));
         }

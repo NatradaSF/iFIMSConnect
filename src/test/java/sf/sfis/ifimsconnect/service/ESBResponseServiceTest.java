@@ -728,7 +728,7 @@ class ESBResponseServiceTest {
 	}
 
 	@Test
-	@DisplayName("sendFileReady forwards XML verbatim to UFIS_TRIGGER_OUT (passthrough, no build)")
+	@DisplayName("sendXMLtoESB forwards XML verbatim to UFIS_TRIGGER_OUT (passthrough, no build)")
 	void fileReadyPassthrough() {
 		MQWebSphereProducer producer = mock(MQWebSphereProducer.class);
 		ESBResponseService svc = new ESBResponseService(null, null, null, null, null, null, null, producer);
@@ -737,7 +737,7 @@ class ESBResponseServiceTest {
 		String xml = "<MSG><BATCHFILE_OUT><INFOBJ_FILE_OUT>"
 				+ "<FILENAME>/FILES/HDYATC_DLYFLT_20260525100000.txt</FILENAME>"
 				+ "</INFOBJ_FILE_OUT></BATCHFILE_OUT></MSG>";
-		svc.sendFileReady("BKK", xml);
+		svc.sendXMLtoESB("UFIS_TRIGGER_OUT", "BKK", xml);
 
 		// ลงคิว UFIS_TRIGGER_OUT_BKK (BKK → machine1) แบบ verbatim ไม่แตะ payload
 		verify(producer).sendToMachine1("UFIS_TRIGGER_OUT_BKK", "BKK", xml);

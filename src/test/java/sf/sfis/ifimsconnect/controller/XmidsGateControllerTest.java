@@ -29,7 +29,7 @@ class XmidsGateControllerTest {
     @BeforeEach void setup() {
         producer = mock(MQArtemisProducer.class);
         mvc = MockMvcBuilders.standaloneSetup(new XmidsController(
-                new XmidsBeltService(producer), new XmidsGateService(producer))).build();
+                new XmidsBeltService(producer), new XmidsGateService(producer), new sf.sfis.ifimsconnect.service.XmidsCounterService(producer))).build();
     }
     private String send(ObjectNode body) throws Exception {
         mvc.perform(post("/api/xmids/gate").contentType("application/json").content(body.toString()))

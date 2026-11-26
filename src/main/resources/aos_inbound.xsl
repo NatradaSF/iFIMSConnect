@@ -263,6 +263,20 @@
           </xsl:for-each>
         </pl_departuregate_list>
       </xsl:if>
+      <xsl:if test="normalize-space($f/CKEA) != '' or normalize-space($f/DISP) != ''">
+        <pl_desk_list>
+          <pl_desk>
+            <xsl:if test="normalize-space($f/DISP) != ''">
+              <xsl:call-template name="strField"><xsl:with-param name="name" select="'pdk_checkinclassid'"/><xsl:with-param name="v" select="$f/DISP"/></xsl:call-template>
+            </xsl:if>
+            <xsl:if test="normalize-space($f/CKEA) != ''">
+            <xsl:call-template name="dateField"><xsl:with-param name="name" select="'pdk_endactual'"/><xsl:with-param name="v" select="$f/CKEA"/></xsl:call-template>
+            </xsl:if>
+            <xsl:call-template name="strField"><xsl:with-param name="name" select="'pdk_idseq'"/><xsl:with-param name="v" select="$f/FLNU"/></xsl:call-template>
+            <xsl:call-template name="strField"><xsl:with-param name="name" select="'pdk_rcnt_counter'"/><xsl:with-param name="v" select="$f/CKIC"/></xsl:call-template>
+          </pl_desk>
+        </pl_desk_list>
+      </xsl:if>
     </pl_departure>
   </xsl:template>
 
