@@ -25,7 +25,7 @@ class TriggerPassthroughTest {
 
     private MQArtemisConsumer consumer() {
         var consumer = new MQArtemisConsumer();
-        consumer.receiverService = new ESBResponseService(dates, transform, flights, counters, gates, calls, redis, producer);
+        consumer.receiverService = new ESBResponseService(dates, transform, flights, counters, gates, mock(FidsBayHistoryService.class), calls, redis, producer);
         ReflectionTestUtils.setField(consumer.receiverService, "webSphereEnabled", true);
         return consumer;
     }
@@ -45,7 +45,7 @@ class TriggerPassthroughTest {
             consumer().listenTriggerBKK(text(xml));
             verify(producer).sendToMachine1("UFIS_TRIGGER_OUT_BKK", "BKK", xml);
             verifyNoMoreInteractions(producer);
-            verifyNoInteractions(dates, transform, flights, counters, gates, calls, redis);
+            verifyNoInteractions(dates, transform, flights, counters, gates, mock(FidsBayHistoryService.class), calls, redis);
             assertThat(MDC.get("recvKey")).isEqualTo("outer");
         } finally {
             if (previous == null) MDC.remove("recvKey"); else MDC.put("recvKey", previous);

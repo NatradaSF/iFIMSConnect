@@ -64,11 +64,27 @@ class AosManualControllerTest {
     @Test void invalidInputsDoNotSendMessages() throws Exception {
         for (String body : new String[]{"{}", "not-json", BODY.replace("11-24", "02-30"),
                 BODY.replace("2026-11-24T00:00:00", "2026-11-26T00:00:00"),
-                BODY.replace("pl_turn", "invalid")}) {
-            mvc.perform(post("/api/aos/subscribe").contentType("application/json").content(body))
-                    .andExpect(status().isBadRequest());
+                BODY.replace("pl_turn", ""), BODY.replace("pl_turn", " "),
+                BODY.replace("\"pl_turn\"", "null")}) {
+            for (String operation : new String[]{"subscribe", "dataset"}) {
+                mvc.perform(post("/api/aos/" + operation).contentType("application/json").content(body))
+                        .andExpect(status().isBadRequest());
+            }
         }
         verifyNoInteractions(service);
+    }
+
+    @Test void forwardsOtherDataTypesWithoutRestrictingToFlightOrDesk() throws Exception {
+        for (String dataType : new String[]{"pl_desk", "if_adexpmessage", "another_data_type"}) {
+            String body = BODY.replace("pl_turn", dataType);
+            mvc.perform(post("/api/aos/subscribe").contentType("application/json").content(body))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.success").value(true));
+            mvc.perform(post("/api/aos/dataset").contentType("application/json").content(body))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.success").value(true));
+            verify(service).subscribe("BKK", "2026-11-24T00:00:00", "2026-11-25T23:59:59", dataType);
+            verify(service).requestDataset("BKK", "2026-11-24T00:00:00", "2026-11-25T23:59:59", dataType);
+        }
+        verifyNoMoreInteractions(service);
     }
 
     @Test void failedSendDoesNotReturnSuccess() throws Exception {

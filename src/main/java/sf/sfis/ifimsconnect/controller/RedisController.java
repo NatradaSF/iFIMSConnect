@@ -31,7 +31,7 @@ import sf.sfis.ifimsconnect.service.RedisService;
 public class RedisController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(RedisController.class);
 
-	@Value("${jboss.ip}")
+	@Value("${tomcat.ip}")
 	private String serverIp;
 
 	private final WebClient webClient;
@@ -45,13 +45,13 @@ public class RedisController {
 	public String saveData(String hopo) {
 		try {
 //            String ds = ds.toUpperCase();
-			List<String> lstDatasource = Arrays.asList("DEP", "ARR", "GATE", "BELT", "COUNTER");
+			List<String> lstDatasource = Arrays.asList("DEP", "ARR", "GATE", "BELT", "COUNTER", "STAFF");
 			hopo = hopo.toUpperCase();
 
 			String url = "";
 			StringBuilder result = new StringBuilder();
 			for (String ds : lstDatasource) {
-				url = String.format("http://" + serverIp + "/FIDSDataServicesBKK/getDataByDSName?DS=%s&HOPO=%s", ds,
+				url = String.format("http://" + serverIp + "/FIDSDataServices/getDataByDSName?DS=%s&HOPO=%s", ds,
 						hopo);
 //				String response = restTemplate.getForObject(url, String.class);
 				String response = webClient.get().uri(url).retrieve().bodyToMono(String.class).block();

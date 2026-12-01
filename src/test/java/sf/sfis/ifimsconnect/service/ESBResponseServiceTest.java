@@ -53,6 +53,7 @@ class ESBResponseServiceTest {
                 null,                 // fidsAfttabService
                 null,                 // fidsCcatabService
                 null,                 // fidsGateHistoryService
+                null,                 // fidsBayHistoryService
                 null,                 // fidsFinalcallHistoryService
                 null,                 // redisController
                 null                  // webSphereProducer
@@ -731,7 +732,7 @@ class ESBResponseServiceTest {
 	@DisplayName("sendXMLtoESB forwards XML verbatim to UFIS_TRIGGER_OUT (passthrough, no build)")
 	void fileReadyPassthrough() {
 		MQWebSphereProducer producer = mock(MQWebSphereProducer.class);
-		ESBResponseService svc = new ESBResponseService(null, null, null, null, null, null, null, producer);
+		ESBResponseService svc = new ESBResponseService(null, null, null, null, null, null, null, null, producer);
 		ReflectionTestUtils.setField(svc, "webSphereEnabled", true);
 
 		String xml = "<MSG><BATCHFILE_OUT><INFOBJ_FILE_OUT>"

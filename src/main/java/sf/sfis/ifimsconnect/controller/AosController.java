@@ -72,9 +72,9 @@ public class AosController {
             throw new IllegalArgumentException("Dates must be valid yyyy-MM-dd'T'HH:mm:ss values");
         }
         if (from.isAfter(to)) throw new IllegalArgumentException("startTime must not be after endTime");
-        if (!java.util.Set.of("pl_turn", "pl_desk").contains(request.dataType())) {
+        /* if (!java.util.Set.of("pl_turn", "pl_desk").contains(request.dataType())) {
             throw new IllegalArgumentException("dataType must be pl_turn or pl_desk");
-        }
+        } */
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

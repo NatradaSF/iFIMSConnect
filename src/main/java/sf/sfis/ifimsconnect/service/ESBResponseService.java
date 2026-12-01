@@ -73,6 +73,7 @@ public class ESBResponseService {
 	private final FidsAfttabService fidsAfttabService;
 	private final FidsCcatabService fidsCcatabService;
 	private final FidsGateHistoryService fidsGateHistoryService;
+	private final FidsBayHistoryService fidsBayHistoryService;
 	private final FidsFinalcallHistoryService fidsFinalcallHistoryService;
 	private final RedisController redisController;
 	private final MQWebSphereProducer webSphereProducer;
@@ -149,11 +150,8 @@ public class ESBResponseService {
 			if (fidsAfttab != null) {
 				if (fidsAfttab.getUrno() != null) {
 					fidsAfttab = fidsAfttabService.saveFidsAfttab(fidsAfttab);
-					if ((fidsAfttab.getGtd1() != null && fidsAfttab.getGtd1().length() > 0)
-							|| (fidsAfttab.getGtd2() != null && fidsAfttab.getGtd2().length() > 0)) {
-						fidsGateHistoryService.updateGateChangeHistory(fidsAfttab);
-					}
-					if (fidsAfttab.getRemp() != null && fidsAfttab.getRemp().length() > 0) {
+					fidsBayHistoryService.updateBayChangeHistory(fidsAfttab);
+					if (fidsAfttab.getRemp() != null) {
 						fidsFinalcallHistoryService.updateFinalCallHistory(fidsAfttab);
 					}
 				}
@@ -163,11 +161,9 @@ public class ESBResponseService {
 				fidsCcatabService.updateCcatab(fidsAfttab);
 				if (fidsAfttab.getUrno() != null) {
 					fidsAfttab = fidsAfttabService.saveFidsAfttab(fidsAfttab);
-					if ((fidsAfttab.getGtd1() != null && fidsAfttab.getGtd1().length() > 0)
-							|| (fidsAfttab.getGtd2() != null && fidsAfttab.getGtd2().length() > 0)) {
-						fidsGateHistoryService.updateGateChangeHistory(fidsAfttab);
-					}
-					if (fidsAfttab.getRemp() != null && fidsAfttab.getRemp().length() > 0) {
+					fidsBayHistoryService.updateBayChangeHistory(fidsAfttab);
+					fidsGateHistoryService.updateGateChangeHistory(fidsAfttab);
+					if (fidsAfttab.getRemp() != null) {
 						fidsFinalcallHistoryService.updateFinalCallHistory(fidsAfttab);
 					}
 				}

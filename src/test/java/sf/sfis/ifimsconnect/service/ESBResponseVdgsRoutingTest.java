@@ -33,7 +33,7 @@ class ESBResponseVdgsRoutingTest {
         var redis = mock(RedisController.class);
         var producer = mock(MQWebSphereProducer.class);
         var service = spy(new ESBResponseService(dates, transform, mock(FidsAfttabService.class),
-                mock(FidsCcatabService.class), mock(FidsGateHistoryService.class),
+                mock(FidsCcatabService.class), mock(FidsGateHistoryService.class), mock(FidsBayHistoryService.class),
                 mock(FidsFinalcallHistoryService.class), redis, producer));
         ReflectionTestUtils.setField(service, "webSphereEnabled", true);
         doReturn("<flight/>").when(service).convertFidsAfftabtoEsb(anyString(), any(), same(flight));

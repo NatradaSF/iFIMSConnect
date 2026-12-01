@@ -32,8 +32,8 @@ replay_pid*
 
 # Local observability data and credentials
 /logs/
-/ops/elastic/certs/
-/ops/elastic/.env
+/mq/
+/ops/
 
 # Eclipse IDE files
 .classpath
