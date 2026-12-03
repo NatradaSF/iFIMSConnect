@@ -28,6 +28,7 @@ public class RedisEchoPublisher {
     private final HttpClient http;
     private final ExecutorService workers;
     private final Set<String> running = ConcurrentHashMap.newKeySet();
+    private final Set<String> missingKeys = ConcurrentHashMap.newKeySet();
     private final Map<String, Channel> channels = new ConcurrentHashMap<>();
     private volatile boolean stopped;
 
@@ -67,15 +68,21 @@ public class RedisEchoPublisher {
         Map<String, String> data = new LinkedHashMap<>();
         for (String ds : properties.getDatasources()) {
             try {
-                String raw = redis.opsForValue().get(hopo + "/" + ds);
-                if (raw == null) { log.warn("Missing Redis snapshot {}/{}; skipping", hopo, ds); continue; }
+                String key = hopo + "/" + ds;
+                String raw = redis.opsForValue().get(key);
+                if (raw == null) {
+                    reportMissing(key);
+                    continue;
+                }
                 JsonNode rows = mapper.readTree(raw);
                 if (rows == null || !rows.isArray()) throw new IllegalArgumentException("Expected JSON array");
                 data.put(ds, mapper.createObjectNode().put("TYPE", ds).set("DATA", rows).toString());
+                reportAvailable(key);
             } catch (Exception e) { log.warn("Cannot read Redis snapshot {}/{}", hopo, ds, e); }
         }
         List<DeviceCommandPlanner.Command> commands = new ArrayList<>();
-        String rawSettings = redis.opsForValue().get(hopo + "/DEVICES/CONFIG");
+        String settingsKey = hopo + "/DEVICES/CONFIG";
+        String rawSettings = redis.opsForValue().get(settingsKey);
         if (rawSettings != null) {
             try {
                 List<JsonNode> sessions = new ArrayList<>();
@@ -86,8 +93,9 @@ public class RedisEchoPublisher {
                     list.forEach(sessions::add);
                 }
                 commands = DeviceCommandPlanner.plan(mapper.readTree(rawSettings), sessions, mapper);
+                reportAvailable(settingsKey);
             } catch (Exception e) { log.error("Cannot plan device commands for {}; data publication continues", hopo, e); }
-        } else log.warn("Missing device configuration for {}; skipping controls", hopo);
+        } else reportMissing(settingsKey);
 
         Channel channel = channels.computeIfAbsent(hopo, key -> new Channel());
         try {
@@ -110,6 +118,15 @@ public class RedisEchoPublisher {
             channel.close();
             log.warn("WebSocket route {} failed; reconnecting next cycle", hopo, e);
         }
+    }
+
+    private void reportMissing(String key) {
+        if (missingKeys.add(key))
+            log.warn("Missing Redis key {}; skipping until data is available (repeated warnings suppressed)", key);
+    }
+
+    private void reportAvailable(String key) {
+        if (missingKeys.remove(key)) log.info("Redis key {} is now available; resuming publication", key);
     }
 
     private record Sent(String json, long time) {}

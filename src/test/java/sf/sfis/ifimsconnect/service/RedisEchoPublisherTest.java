@@ -72,4 +72,24 @@ class RedisEchoPublisherTest {
         verifyNoMoreInteractions(redis);
         verify(values, never()).set(anyString(), anyString());
     }
+    @Test void missingKeyIsLoggedOnlyOnTransitionAndRecoveryDoesNotStopPolling() throws Exception {
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(RedisEchoPublisher.class);
+        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            when(values.get("CNX/BELT")).thenReturn(null, null, "[]", "[]", null, null);
+            for (int i = 0; i < 6; i++) publisher.publishAirport("CNX");
+            var messages = appender.list.stream().map(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage).toList();
+            assertThat(messages.stream().filter(m -> m.startsWith("Missing Redis key CNX/BELT;"))).hasSize(2);
+            assertThat(messages.stream().filter(m -> m.startsWith("Redis key CNX/BELT is now available;"))).hasSize(1);
+            assertThat(messages.stream().filter(m -> m.startsWith("Missing Redis key CNX/DEVICES/CONFIG;"))).hasSize(1);
+            verify(values, times(6)).get("CNX/BELT");
+            verify(socket, times(2)).sendText(anyString(), eq(true));
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+    }
+
 }
