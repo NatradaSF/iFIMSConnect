@@ -22,7 +22,7 @@ class SawasdeeScheduledServiceTest {
             var dto = SawasdeeRedisMapper.map(json.readTree("{\"URNO\":123,\"FLNO\":\"TG 123\",\"HOPO\":\"" + airport + "\",\"DS\":\"" + ds + "\"}"), ds, airport);
             when(client.fetch(ds, airport)).thenReturn(List.of(dto));
         }
-        new SawasdeeScheduledService(client, producer).publishFlights();
+        configuredService(client, producer).publishFlights();
         var queue = ArgumentCaptor.forClass(String.class);
         var body = ArgumentCaptor.forClass(String.class);
         verify(producer, times(2)).sendJsonMessage(queue.capture(), body.capture());
@@ -46,7 +46,7 @@ class SawasdeeScheduledServiceTest {
         var producer = mock(MQArtemisProducer.class);
         when(client.fetch(anyString(), anyString())).thenReturn(List.of());
         when(client.fetch("DEP", "HDY")).thenThrow(new IllegalStateException("Endpoint unavailable"));
-        assertThatThrownBy(() -> new SawasdeeScheduledService(client, producer).publishFlights())
+        assertThatThrownBy(() -> configuredService(client, producer).publishFlights())
                 .isInstanceOf(IllegalStateException.class);
         verifyNoInteractions(producer);
     }
@@ -56,9 +56,16 @@ class SawasdeeScheduledServiceTest {
         var client = mock(SawasdeeRedisClient.class);
         var producer = mock(MQArtemisProducer.class);
         when(client.fetch(anyString(), anyString())).thenReturn(List.of());
-        new SawasdeeScheduledService(client, producer).publishFlights();
+        configuredService(client, producer).publishFlights();
         verify(producer).sendJsonMessage("AQ_TO_FIDS_AOT_SAWASDEE_A", "[]");
         verify(producer).sendJsonMessage("AQ_TO_FIDS_AOT_SAWASDEE_D", "[]");
         verifyNoMoreInteractions(producer);
     }
+    private SawasdeeScheduledService configuredService(SawasdeeRedisClient client, MQArtemisProducer producer) {
+        var service = new SawasdeeScheduledService(client, producer);
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "arrivalQueue", "AQ_TO_FIDS_AOT_SAWASDEE_A");
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "departureQueue", "AQ_TO_FIDS_AOT_SAWASDEE_D");
+        return service;
+    }
+
 }

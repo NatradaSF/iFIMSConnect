@@ -30,7 +30,7 @@ class SawasdeeRedisClientTest {
                 url.set(request.url().toString());
                 return Mono.just(ClientResponse.create(HttpStatus.OK).header("Content-Type", "application/json").body(body).build());
             }).build();
-            var rows = new SawasdeeRedisClient(web).fetch(ds, "BKK");
+            var rows = configuredClient(web).fetch(ds, "BKK");
             assertThat(url.get()).contains("192.168.10.9:8081/iFIMSConnect/getDataByDSName", "DS=" + ds, "HOPO=BKK");
             assertThat(rows).hasSize(1);
             assertThat(rows.get(0)).isInstanceOf(ds.equals("ARR") ? SawasdeeArrivalDto.class : SawasdeeDepartureDto.class);
@@ -71,7 +71,15 @@ class SawasdeeRedisClientTest {
     }
 
     private SawasdeeRedisClient client(String body, HttpStatus status) {
-        return new SawasdeeRedisClient(WebClient.builder().exchangeFunction(request -> Mono.just(
+        return configuredClient(WebClient.builder().exchangeFunction(request -> Mono.just(
                 ClientResponse.create(status).header("Content-Type", MediaType.APPLICATION_JSON_VALUE).body(body).build())).build());
     }
+    private SawasdeeRedisClient configuredClient(WebClient web) {
+        var client = new SawasdeeRedisClient(web);
+        org.springframework.test.util.ReflectionTestUtils.setField(client, "apiUrl",
+                "http://192.168.10.9:8081/iFIMSConnect/getDataByDSName");
+        org.springframework.test.util.ReflectionTestUtils.setField(client, "timeoutSeconds", 60L);
+        return client;
+    }
+
 }

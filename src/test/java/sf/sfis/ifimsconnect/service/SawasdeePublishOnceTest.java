@@ -35,6 +35,7 @@ class SawasdeePublishOnceTest {
     static class Config { }
 
     @Autowired SawasdeeRedisClient client;
+    @Autowired org.springframework.core.env.Environment environment;
     @Autowired @Qualifier("artemisJmsTemplate") JmsTemplate jms;
 
     @Test
@@ -50,7 +51,10 @@ class SawasdeePublishOnceTest {
                         + message.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
             }
         };
-        new SawasdeeScheduledService(client, producer).publishFlights();
+        var service = new SawasdeeScheduledService(client, producer);
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "arrivalQueue", environment.getRequiredProperty("sawasdee.arr-queue"));
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "departureQueue", environment.getRequiredProperty("sawasdee.dep-queue"));
+        service.publishFlights();
     }
 
     @Test

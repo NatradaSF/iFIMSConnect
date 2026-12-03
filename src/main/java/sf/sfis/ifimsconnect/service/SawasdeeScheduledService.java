@@ -23,10 +23,10 @@ public class SawasdeeScheduledService {
     private static final List<String> AIRPORTS = List.of("BKK", "DMK", "CNX", "CEI", "HKT", "HDY");
     private final SawasdeeRedisClient client;
     private final MQArtemisProducer producer;
-    @Value("${sawasdee.arr-queue:AQ_TO_FIDS_AOT_SAWASDEE_A}")
-    private String arrivalQueue = "AQ_TO_FIDS_AOT_SAWASDEE_A";
-    @Value("${sawasdee.dep-queue:AQ_TO_FIDS_AOT_SAWASDEE_D}")
-    private String departureQueue = "AQ_TO_FIDS_AOT_SAWASDEE_D";
+    @Value("${sawasdee.arr-queue}")
+    private String arrivalQueue = "";
+    @Value("${sawasdee.dep-queue}")
+    private String departureQueue = "";
 
     public SawasdeeScheduledService(SawasdeeRedisClient client, MQArtemisProducer producer) {
         this.client = client;

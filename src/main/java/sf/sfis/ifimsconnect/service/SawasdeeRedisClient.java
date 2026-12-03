@@ -22,10 +22,10 @@ public class SawasdeeRedisClient {
     private static final ObjectMapper JSON = new ObjectMapper()
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private final WebClient webClient;
-    @Value("${sawasdee.api-url:http://192.168.10.9:8081/iFIMSConnect/getDataByDSName}")
-    private String apiUrl = "http://192.168.10.9:8081/iFIMSConnect/getDataByDSName";
-    @Value("${sawasdee.timeout-seconds:60}")
-    private long timeoutSeconds = 60;
+    @Value("${sawasdee.api-url}")
+    private String apiUrl = "";
+    @Value("${sawasdee.timeout-seconds}")
+    private long timeoutSeconds = 0;
 
     public SawasdeeRedisClient(WebClient webClient) { this.webClient = webClient; }
 
