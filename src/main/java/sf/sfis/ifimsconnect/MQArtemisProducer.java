@@ -24,6 +24,15 @@ public class MQArtemisProducer {
         log.info("Sent JSON to ActiveMQ [{}], characters={}", queue, message.length());
     }
 
+    /** Sends the converted AOS payload as a TextMessage once its contract is implemented. */
+    public void sendFposToAos(String message) {
+        if (message == null || message.isBlank()) {
+            return;
+        }
+        jmsTemplate.send("AOS_FPOS_IN", session -> session.createTextMessage(message));
+        log.info("Sent FPOS to ActiveMQ [AOS_FPOS_IN], characters={}", message.length());
+    }
+
     public void sendMessage(String queue, String hopo, String message) {
         log.info("Send XML to ActiveMQ [{}]", queue);
         MDC.put("sendKey", hopo + "/send-" + queue);

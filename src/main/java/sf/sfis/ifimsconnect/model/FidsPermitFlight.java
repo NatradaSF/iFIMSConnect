@@ -36,7 +36,7 @@ public class FidsPermitFlight implements Serializable {
 	@Column(name = "ID", length = 36, nullable = false, updatable = false)
 	private String id;
 
-	@Column(name = "ID_XAFTAB")
+	@Column(name = "URNO")
 	private BigDecimal flightId;
 
 	@Builder.Default
@@ -60,14 +60,14 @@ public class FidsPermitFlight implements Serializable {
 
 	@JsonBackReference
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "ID_PERMIT_VER_FLT", referencedColumnName = "ID")
+	@JoinColumn(name = "ID_PERMIT", referencedColumnName = "ID")
 	@ToString.Exclude
 	private FidsPermitVerFlt fidsPermitVerFlt;
 
 	@JsonIgnoreProperties({ "permitFlights", "documents", "services", "flightReleases", "trainingFlights",
 			"announcements", "payments", "aircraft", "airlinePayment", "releaseCondition" })
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "ID_XAFTAB", referencedColumnName = "URNO", insertable = false, updatable = false)
+	@JoinColumn(name = "URNO", referencedColumnName = "URNO", insertable = false, updatable = false)
 	@ToString.Exclude
 	private FidsAfttab fidsAfttab;
 }

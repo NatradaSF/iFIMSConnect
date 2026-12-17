@@ -27,7 +27,7 @@ import lombok.ToString;
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "FIDS_PERMIT_VER_LEG")
+@Table(name = "FIDS_PERMIT_ROUTE")
 public class FidsPermitVerLeg implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -40,7 +40,7 @@ public class FidsPermitVerLeg implements Serializable {
 	@EqualsAndHashCode.Exclude
 	@ToString.Exclude
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "ID_PERMIT_VER_FLT", referencedColumnName = "ID")
+	@JoinColumn(name = "ID_PERMIT", referencedColumnName = "ID")
 	private FidsPermitVerFlt fidsPermitVerFlt;
 
 	@Column(name = "ID_HOPO", length = 4)

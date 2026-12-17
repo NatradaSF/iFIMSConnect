@@ -27,6 +27,9 @@ public class MQArtemisConsumer {
     ESBResponseService receiverService;
 
     @Autowired
+    MQArtemisProducer artemisProducer;
+
+    @Autowired
     sf.sfis.ifimsconnect.service.FidsPermitFlightService permitFlightService;
 
     // Dedicated logger for raw inbound XML payloads → routed to logs/received.log
@@ -163,6 +166,9 @@ public class MQArtemisConsumer {
         for (var version : permitVersions) {
             log.info("FPOS mapped permit version: {}", version);
         }
+        if (response.type() != FposPermitJson.Type.NO_DETAIL) {
+            prepareFposForAos(response);
+        }
         JsonNode root = response.root();
         JsonNode schedule = response.permit();
         if (response.type() == FposPermitJson.Type.NO_DETAIL) {
@@ -198,5 +204,25 @@ public class MQArtemisConsumer {
                         leg.path("etaUTC").asText(), leg.path("etaNextday").asText());
             }
         }
+    }
+
+    /**
+     * Planned flow: AODBApi -> AQ_TO_FIDS_AOT_FPOS -> iFIMSConnect
+     * -> convert to the AOS contract -> AOS_FPOS_IN -> AOS.
+     * Empty conversion results are skipped until the AOS payload contract is available.
+     */
+    private void prepareFposForAos(FposPermitJson.Response response) {
+        String aosMessage = convertFposToAosMessage(response);
+        if (aosMessage == null || aosMessage.isBlank()) {
+            return;
+        }
+        // TODO(FPOS-AOS): Make receive/send transactional and define duplicate handling before enabling delivery.
+        artemisProducer.sendFposToAos(aosMessage);
+    }
+
+    private String convertFposToAosMessage(FposPermitJson.Response response) {
+        // TODO(FPOS-AOS): Map SCHEDULE, NON_SCHEDULE and BLOCK permits to the agreed AOS payload.
+        // Do not forward the original FPOS JSON as a substitute for that mapping.
+        return "";
     }
 }

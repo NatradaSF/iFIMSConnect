@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "FIDS_PERMIT_VER_FLT")
+@Table(name = "FIDS_PERMIT")
 public class FidsPermitVerFlt implements Serializable {
 	private static final long serialVersionUID = 1L;
 
