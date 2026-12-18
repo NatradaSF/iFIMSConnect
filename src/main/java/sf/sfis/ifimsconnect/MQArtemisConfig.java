@@ -41,6 +41,15 @@ public class MQArtemisConfig {
         return factory;
     }
 
+    @Bean(name = "fposContainerFactory")
+    public DefaultJmsListenerContainerFactory fposContainerFactory(
+            @Qualifier("artemisConnectionFactory") ConnectionFactory connectionFactory) {
+        DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
+        factory.setConnectionFactory(connectionFactory);
+        factory.setSessionTransacted(true);
+        return factory;
+    }
+
     @Bean(name = "artemisJmsTemplate")
     public JmsTemplate artemisJmsTemplate(@Qualifier("artemisConnectionFactory") ConnectionFactory connectionFactory) {
         return new JmsTemplate(connectionFactory);

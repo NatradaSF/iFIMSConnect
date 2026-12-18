@@ -32,9 +32,12 @@ class FposPermitConsumerTest {
         logger.addAppender(events);
         try {
             MQArtemisConsumer consumer = new MQArtemisConsumer();
-            consumer.permitFlightService = mock(sf.sfis.ifimsconnect.service.FidsPermitFlightService.class);
-            when(consumer.permitFlightService.match(any(), any())).thenReturn(java.util.List.of());
+            consumer.permitImportService = mock(sf.sfis.ifimsconnect.service.FidsPermitImportService.class);
+            consumer.permitReconciliationService = mock(sf.sfis.ifimsconnect.service.FidsPermitReconciliationService.class);
+            when(consumer.permitImportService.importPermit(any())).thenReturn(java.util.List.of("p1"));
             consumer.listenFposPermit(message);
+            org.mockito.Mockito.verify(consumer.permitImportService).importPermit(any());
+            org.mockito.Mockito.verify(consumer.permitReconciliationService).reconcileImportedPermits(java.util.List.of("p1"));
             var readEvents = events.list.stream().filter(event -> !event.getFormattedMessage()
                     .startsWith("FPOS mapped permit version:") && !event.getFormattedMessage()
                     .startsWith("FPOS matched AFTTAB:")).toList();

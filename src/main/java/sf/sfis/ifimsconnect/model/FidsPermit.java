@@ -7,8 +7,6 @@ import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -22,11 +20,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "FIDS_PERMIT")
-public class FidsPermitVerFlt implements Serializable {
+public class FidsPermit implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.UUID)
 	@Column(name = "ID", length = 36, nullable = false, updatable = false)
 	private String id;
 
@@ -55,8 +52,35 @@ public class FidsPermitVerFlt implements Serializable {
 	@Column(name = "DATE_TIME_GROUP_NAME")
 	private String dateTimeGroupName;
 
-	@Column(name = "OPERATION_TYPE")
-	private String operationType;
+	@Column(name = "PERMIT_DATE")
+	private LocalDateTime permitDate;
+
+	@Column(name = "FPOS_FLIGHT_ID")
+	private String fposFlightId;
+
+	@Column(name = "FLIGHT_NO")
+	private String flightNo;
+
+	@Column(name = "CARRIER_IATA")
+	private String carrierIata;
+
+	@Column(name = "CARRIER_ICAO")
+	private String carrierIcao;
+
+	@Column(name = "AIRCRAFT_TYPE")
+	private String aircraftType;
+
+	@Column(name = "REGN", length = 4000)
+	private String regn;
+
+	@Column(name = "SEASON")
+	private String season;
+
+	@Column(name = "REQUEST_TYPE")
+	private String requestType;
+
+	@Column(name = "INTER_DOM")
+	private String interDom;
 
 	@Column(name = "OPERATION_CATEGORY")
 	private String operationCategory;

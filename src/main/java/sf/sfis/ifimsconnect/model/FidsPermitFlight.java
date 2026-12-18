@@ -43,6 +43,9 @@ public class FidsPermitFlight implements Serializable {
 	@Column(name = "MASTER_OR_CS")
 	private String masterOrCs = "M";
 
+	@Column(name = "PERMIT_DATE")
+	private LocalDateTime permitDate;
+
 	@Column(name = "PERMIT_NUMBER")
 	private String permitNumber;
 
@@ -62,7 +65,7 @@ public class FidsPermitFlight implements Serializable {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "ID_PERMIT", referencedColumnName = "ID")
 	@ToString.Exclude
-	private FidsPermitVerFlt fidsPermitVerFlt;
+	private FidsPermit fidsPermit;
 
 	@JsonIgnoreProperties({ "permitFlights", "documents", "services", "flightReleases", "trainingFlights",
 			"announcements", "payments", "aircraft", "airlinePayment", "releaseCondition" })

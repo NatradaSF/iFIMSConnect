@@ -30,7 +30,9 @@ public class MQArtemisConsumer {
     MQArtemisProducer artemisProducer;
 
     @Autowired
-    sf.sfis.ifimsconnect.service.FidsPermitFlightService permitFlightService;
+    sf.sfis.ifimsconnect.service.FidsPermitImportService permitImportService;
+    @Autowired
+    sf.sfis.ifimsconnect.service.FidsPermitReconciliationService permitReconciliationService;
 
     // Dedicated logger for raw inbound XML payloads → routed to logs/received.log
     // only
@@ -148,7 +150,7 @@ public class MQArtemisConsumer {
 
 
 
-    @JmsListener(destination = "AQ_TO_FIDS_AOT_FPOS", containerFactory = "artemisContainerFactory")
+    @JmsListener(destination = "AQ_TO_FIDS_AOT_FPOS", containerFactory = "fposContainerFactory")
     public void listenFposPermit(Message message) throws JMSException, JsonProcessingException {
         if (!(message instanceof TextMessage text)) {
             throw new IllegalArgumentException("FPOS permit requires a TextMessage containing JSON");
@@ -159,13 +161,8 @@ public class MQArtemisConsumer {
         }
         receivedJsonLog.info(body);
         FposPermitJson.Response response = FposPermitJson.parse(body);
-        var permitVersions = sf.sfis.ifimsconnect.utility.FposPermitMapper.toPermitVersions(response);
-        var permitFlights = permitFlightService.match(response, permitVersions);
-        log.info("FPOS matched AFTTAB: flights={} urnos={}", permitFlights.size(),
-                permitFlights.stream().map(sf.sfis.ifimsconnect.model.FidsPermitFlight::getFlightId).toList());
-        for (var version : permitVersions) {
-            log.info("FPOS mapped permit version: {}", version);
-        }
+        var importedIds = permitImportService.importPermit(response);
+        permitReconciliationService.reconcileImportedPermits(importedIds);
         if (response.type() != FposPermitJson.Type.NO_DETAIL) {
             prepareFposForAos(response);
         }
