@@ -34,7 +34,7 @@ class FidsPermitFlightServiceTest {
                 FposPermitMapper.toRoutes(source, version));
         assertThat(links).extracting(link -> link.getFlightId()).containsExactly(new BigDecimal("100"), new BigDecimal("200"));
         assertThat(links).allSatisfy(link -> {
-            assertThat(link.getPermitNumber()).isEqualTo("P1");
+            assertThat(link.getFidsPermit().getPermitNumber()).isEqualTo("P1");
             assertThat(link.getFidsPermit()).isSameAs(version);
             assertThat(link.getPermitDate()).isEqualTo(LocalDateTime.of(2026, 12, 18, 0, 0));
         });

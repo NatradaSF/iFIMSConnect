@@ -57,7 +57,6 @@ public class FidsPermitFlightService {
         }
         FidsPermitFlight link = new FidsPermitFlight();
         link.setFlightId(aft.getUrno());
-        link.setPermitNumber(permit.getPermitNumber());
         link.setFidsPermit(permit);
         link.setPermitDate(scheduled.plusHours(7).toLocalDate().atStartOfDay());
         return Optional.of(link);

@@ -34,7 +34,7 @@ class FposPermitMapperTest {
                 assertThat(version.getDayOfOperation()).isEqualTo("12345--");
                 assertThat(version.getReferencePermitNumber()).isNull();
                 assertThat(version.getId()).isNull();
-                assertThat(version.getRegn()).isEqualTo("HL-51112|HL-51115|HL-51121");
+                assertThat(version.getRegn()).isEqualTo("HL51112|HL51115|HL51121");
             });
         }
     }
@@ -51,7 +51,7 @@ class FposPermitMapperTest {
         assertThat(versions.get(0).getReferencePermitNumber()).isEqualTo("REF-1|REF-2");
         assertThat(versions.get(1).getReferencePermitNumber()).isEqualTo("REF-3");
         assertThat(versions.get(1).getDayOfOperation()).isEqualTo("-2-----");
-        assertThat(versions.get(0).getRegn()).isEqualTo("HS-TXA|HS-TXB");
+        assertThat(versions.get(0).getRegn()).isEqualTo("HSTXA|HSTXB");
         assertThat(versions.get(0).getAircraftType()).isEqualTo("A320|B777");
         assertThat(versions.get(1).getValidFrom()).isEqualTo(LocalDateTime.of(2026, 11, 2, 0, 0));
         var block = FposPermitMapper.toPermits(FposPermitJson.parse("""
@@ -61,7 +61,7 @@ class FposPermitMapperTest {
         assertThat(block).hasSize(1);
         assertThat(block.get(0).getReferencePermitNumber()).isEqualTo("REF-B");
         assertThat(block.get(0).getDayOfOperation()).isNull();
-        assertThat(block.get(0).getRegn()).isEqualTo("HS-B1|HS-B2");
+        assertThat(block.get(0).getRegn()).isEqualTo("HSB1|HSB2");
         assertThat(block.get(0).getAircraftType()).isEqualTo("|C172");
     }
 

@@ -54,12 +54,12 @@ public final class FposPermitMapper {
         }
         if (response.type() == FposPermitJson.Type.SCHEDULE) {
             version.setAircraftType(text(source, "acftICAO"));
-            version.setRegn(text(source, "regNo"));
+            version.setRegn(registration(text(source, "regNo")));
         } else {
             JsonNode aircraft = response.type() == FposPermitJson.Type.BLOCK
                     ? permit.path("blockAcftLst") : permit.path("acftLst");
             version.setAircraftType(joinAircraftField(aircraft, "acftICAO"));
-            version.setRegn(joinAircraftField(aircraft, "regNo"));
+            version.setRegn(registration(joinAircraftField(aircraft, "regNo")));
         }
         version.setSeason(text(permit, "season"));
         version.setObligationRemark(join(permit.path("conditionLst"), "condition", "\n"));
@@ -106,6 +106,10 @@ public final class FposPermitMapper {
                 .map(node -> text(node, field)).filter(value -> value != null)
                 .collect(Collectors.joining(separator));
         return result.isEmpty() ? null : result;
+    }
+
+    static String registration(String value) {
+        return value == null ? null : value.replace("-", "").trim();
     }
 
     static String formatDop(String dop) {

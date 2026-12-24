@@ -48,7 +48,6 @@ public final class FposPermitJson {
             case "nonSch" -> Type.NON_SCHEDULE;
             default -> Type.BLOCK;
         };
-        list(permit, "grdHandlingLst", false);
         remarks(permit, "condition", "conditionLst");
         remarks(permit, "note", "noteLst");
         if (type == Type.BLOCK) {

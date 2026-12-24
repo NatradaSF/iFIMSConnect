@@ -33,53 +33,54 @@ public class FidsPermit implements Serializable {
 	@Column(name = "PERMIT_NUMBER")
 	private String permitNumber;
 
-	@Column(name = "VALID_FROM")
+	// Flat legacy API fields. Database values belong to operations, legs and aircraft.
+	@jakarta.persistence.Transient
 	private LocalDateTime validFrom;
 
-	@Column(name = "VALID_TO")
+	@jakarta.persistence.Transient
 	private LocalDateTime validTo;
 
-	@Column(name = "DAY_OF_OPERATION")
+	@jakarta.persistence.Transient
 	private String dayOfOperation;
 
 	@Builder.Default
 	@Column(name = "PERMIT_STATUS")
 	private String permitStatus = "A";
 
-	@Column(name = "REF_PERMIT_NUMBER")
+	@jakarta.persistence.Transient
 	private String referencePermitNumber;
 
 	@Column(name = "DATE_TIME_GROUP_NAME")
 	private String dateTimeGroupName;
 
-	@Column(name = "PERMIT_DATE")
+	@Column(name = "APPROVE_DATE")
 	private LocalDateTime permitDate;
 
-	@Column(name = "FPOS_FLIGHT_ID")
+	@jakarta.persistence.Transient
 	private String fposFlightId;
 
-	@Column(name = "FLIGHT_NO")
+	@jakarta.persistence.Transient
 	private String flightNo;
 
-	@Column(name = "CARRIER_IATA")
+	@jakarta.persistence.Transient
 	private String carrierIata;
 
-	@Column(name = "CARRIER_ICAO")
+	@jakarta.persistence.Transient
 	private String carrierIcao;
 
-	@Column(name = "AIRCRAFT_TYPE")
+	@jakarta.persistence.Transient
 	private String aircraftType;
 
-	@Column(name = "REGN", length = 4000)
+	@jakarta.persistence.Transient
 	private String regn;
 
-	@Column(name = "SEASON")
+	@jakarta.persistence.Column(name="SEASON", length=100)
 	private String season;
 
 	@Column(name = "REQUEST_TYPE")
 	private String requestType;
 
-	@Column(name = "INTER_DOM")
+	@jakarta.persistence.Transient
 	private String interDom;
 
 	@Column(name = "OPERATION_CATEGORY")
@@ -97,7 +98,7 @@ public class FidsPermit implements Serializable {
 	@Column(name = "USER_REMARK")
 	private String userRemark;
 
-	@Column(name = "ROUTE")
+	@jakarta.persistence.Transient
 	private String route;
 
 	@Builder.Default
