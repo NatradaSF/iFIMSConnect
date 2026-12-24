@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 @EnableConfigurationProperties(FidsEchoProperties.class)
 @ConditionalOnProperty(name = "fids.echo.enabled", havingValue = "true")
 public class RedisEchoPublisher {
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     private static final Logger log = LoggerFactory.getLogger(RedisEchoPublisher.class);
     private final StringRedisTemplate redis;
     private final ObjectMapper mapper;
@@ -34,7 +35,7 @@ public class RedisEchoPublisher {
 
     @org.springframework.beans.factory.annotation.Autowired
     public RedisEchoPublisher(StringRedisTemplate redis, ObjectMapper mapper, FidsEchoProperties properties) {
-        this(redis, mapper, properties, HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build());
+        this(redis, mapper, properties, HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build());
     }
 
     RedisEchoPublisher(StringRedisTemplate redis, ObjectMapper mapper, FidsEchoProperties properties, HttpClient http) {
@@ -62,8 +63,12 @@ public class RedisEchoPublisher {
         }
     }
 
+    long nanoTime() { return System.nanoTime(); }
+
     void publishAirport(String hopo) throws Exception {
         if (stopped) return;
+        Channel channel = channels.computeIfAbsent(hopo, key -> new Channel());
+        if (channel.retrySeconds > 0 && nanoTime() - channel.retryAt < 0) return;
         // Read latest snapshots only; no HTTP call back into this application or DB fallback.
         Map<String, String> data = new LinkedHashMap<>();
         for (String ds : properties.getDatasources()) {
@@ -97,7 +102,6 @@ public class RedisEchoPublisher {
             } catch (Exception e) { log.error("Cannot plan device commands for {}; data publication continues", hopo, e); }
         } else reportMissing(settingsKey);
 
-        Channel channel = channels.computeIfAbsent(hopo, key -> new Channel());
         try {
             channel.connect(properties.getWebsocketUrl().replaceAll("/+$", "") + "/echo" + hopo.toLowerCase(Locale.ROOT));
             for (String json : data.values()) channel.send(json);
@@ -114,9 +118,19 @@ public class RedisEchoPublisher {
                 }
             }
             channel.sent.keySet().retainAll(active);
+            if (channel.retrySeconds > 0) {
+                channel.retrySeconds = 0;
+                log.info("WebSocket route {} recovered", hopo);
+            }
         } catch (Exception e) {
             channel.close();
-            log.warn("WebSocket route {} failed; reconnecting next cycle", hopo, e);
+            if (stopped) return;
+            boolean first = channel.retrySeconds == 0;
+            channel.retrySeconds = first ? 10 : Math.min(60, channel.retrySeconds * 2);
+            channel.retryAt = nanoTime() + TimeUnit.SECONDS.toNanos(channel.retrySeconds);
+            Throwable cause = e instanceof ExecutionException && e.getCause() != null ? e.getCause() : e;
+            log.warn("WebSocket route {} failed ({}), retry in {}s", hopo, cause.toString(), channel.retrySeconds);
+            if (first) log.debug("WebSocket route {} failure details", hopo, e);
         }
     }
 
@@ -131,6 +145,8 @@ public class RedisEchoPublisher {
 
     private record Sent(String json, long time) {}
     private final class Channel {
+        private int retrySeconds;
+        private long retryAt;
         private WebSocket socket;
         private volatile boolean closed = true;
         private final Map<String, Sent> sent = new ConcurrentHashMap<>();
@@ -138,7 +154,7 @@ public class RedisEchoPublisher {
         void connect(String url) throws Exception {
             if (socket != null && !closed && !socket.isOutputClosed() && !socket.isInputClosed()) return;
             close();
-            WebSocket connected = http.newWebSocketBuilder().connectTimeout(Duration.ofSeconds(2))
+            WebSocket connected = http.newWebSocketBuilder().connectTimeout(CONNECT_TIMEOUT)
                     .buildAsync(URI.create(url), new WebSocket.Listener() {
                         @Override public void onOpen(WebSocket ws) { ws.request(1); }
                         @Override public CompletionStage<?> onText(WebSocket ws, CharSequence text, boolean last) {
@@ -148,7 +164,7 @@ public class RedisEchoPublisher {
                             closed = true; return null;
                         }
                         @Override public void onError(WebSocket ws, Throwable e) { closed = true; }
-                    }).get(3, TimeUnit.SECONDS);
+                    }).get(CONNECT_TIMEOUT.plusSeconds(1).toMillis(), TimeUnit.MILLISECONDS);
             socket = connected;
             closed = socket.isInputClosed() || socket.isOutputClosed();
             sent.clear(); // Reconnect always resends the current control state.

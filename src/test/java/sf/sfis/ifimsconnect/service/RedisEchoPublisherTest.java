@@ -20,6 +20,7 @@ class RedisEchoPublisherTest {
     private final WebSocket socket = mock(WebSocket.class);
     private final FidsEchoProperties properties = new FidsEchoProperties();
     private RedisEchoPublisher publisher;
+    private long seconds;
 
     @BeforeEach void setup() throws Exception {
         when(redis.opsForValue()).thenReturn(values);
@@ -32,9 +33,40 @@ class RedisEchoPublisherTest {
         properties.setIntervalMs(5000);
         properties.setControlResendMs(60000);
         properties.setWebsocketUrl("ws://localhost:8083/WebSocketServer");
-        publisher = new RedisEchoPublisher(redis, new ObjectMapper(), properties, http);
+        publisher = new RedisEchoPublisher(redis, new ObjectMapper(), properties, http) {
+            @Override long nanoTime() { return java.util.concurrent.TimeUnit.SECONDS.toNanos(seconds); }
+        };
     }
     @AfterEach void close() { publisher.stop(); }
+
+    @Test void backsOffPerAirportAndResetsAfterRecovery() throws Exception {
+        var bkk = URI.create(properties.getWebsocketUrl() + "/echobkk");
+        var failure = CompletableFuture.<WebSocket>failedFuture(new java.net.ConnectException());
+        when(builder.buildAsync(eq(bkk), any(WebSocket.Listener.class)))
+                .thenReturn(failure).thenReturn(failure).thenReturn(failure).thenReturn(failure)
+                .thenReturn(CompletableFuture.completedFuture(socket)).thenReturn(failure)
+                .thenReturn(CompletableFuture.completedFuture(socket));
+        when(values.get("BKK/DEP")).thenReturn("[]");
+        publisher.publishAirport("BKK");
+        publisher.publishAirport("DMK");
+        verify(builder).buildAsync(eq(URI.create(properties.getWebsocketUrl() + "/echodmk")), any());
+        int attempts = 1;
+        for (int delay : List.of(10, 20, 40, 60)) {
+            seconds += delay - 1;
+            publisher.publishAirport("BKK");
+            verify(builder, times(attempts)).buildAsync(eq(bkk), any());
+            seconds++;
+            publisher.publishAirport("BKK");
+            verify(builder, times(++attempts)).buildAsync(eq(bkk), any());
+        }
+        verify(socket).sendText(anyString(), eq(true));
+        when(socket.isInputClosed()).thenReturn(true, false);
+        publisher.publishAirport("BKK");
+        seconds += 10;
+        publisher.publishAirport("BKK");
+        verify(socket, times(2)).sendText(anyString(), eq(true));
+        verify(builder, atLeastOnce()).connectTimeout(java.time.Duration.ofSeconds(5));
+    }
 
     @Test void sendsEmptyArraysButSkipsMissingOrInvalidSnapshotsWithoutCallingDatabase() throws Exception {
         when(values.get("BKK/DEP")).thenReturn("[]");
